@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "741596283082",
+    "project_id": "kindness-crew-2439b",
+    "storage_bucket": "kindness-crew-2439b.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:741596283082:android:85b61c3724fca4e4bcf433",
+        "android_client_info": {
+          "package_name": "com.cheyennegaller.backupcrew"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "741596283082-iml2tr6aqsrqus4ueoebct2gn0nj4qfi.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCQyEBzpsNmIrdTqlMGEWqAFs-yAlGzBZI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "741596283082-iml2tr6aqsrqus4ueoebct2gn0nj4qfi.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

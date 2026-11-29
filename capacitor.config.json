@@ -1,5 +1,24 @@
 {
   "appId": "com.cheyennegaller.backupcrew",
   "appName": "Backup Crew",
-  "webDir": "www"
+  "webDir": "www",
+  "plugins": {
+    "FirebaseMessaging": {
+      "presentationOptions": [
+        "alert",
+        "sound"
+      ]
+    }
+  },
+  "experimental": {
+    "ios": {
+      "spm": {
+        "packageOptions": {
+          "@capacitor-firebase/messaging": {
+            "symlink": true
+          }
+        }
+      }
+    }
+  }
 }
