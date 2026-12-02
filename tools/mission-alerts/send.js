@@ -19,6 +19,7 @@ const db = admin.firestore();
   const snap = await db.collection("approvals").where("at", ">", last).get();
   const missions = [];
   for (const d of snap.docs) {
+    if ((d.data().at || 0) > now) continue;   // scheduled for later: alert when it goes live
     const n = await db.doc("nominations/" + d.id).get();
     if (n.exists && !n.data().example) missions.push(n.data());
   }

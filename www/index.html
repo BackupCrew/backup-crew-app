@@ -336,6 +336,7 @@ canvas.confetti{position:fixed;inset:0;pointer-events:none;z-index:30}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) header h1 mark{background:none;color:var(--marker)}}
 
 .tabs::after{content:"";position:fixed;left:0;right:0;bottom:0;height:max(8px, var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));background:var(--bg);pointer-events:none}
+.sched-in{width:auto;padding:6px 8px;font-size:.85rem}.sched-when{font-size:.85rem;font-weight:700;color:var(--accent)}
 </style>
 <style>.crew-tag{display:block;font-weight:700;color:var(--accent,inherit);text-transform:none;letter-spacing:0;margin-top:2px}</style>
 
@@ -661,12 +662,16 @@ canvas.confetti{position:fixed;inset:0;pointer-events:none;z-index:30}
 
   const $ = id => document.getElementById(id);
   let db = null, me = null, canEdit = false, sort = "needs", mode = "active", pendingFocus = null;
-  let noms = [], cheers = new Map(), approvals = new Set(), reports = new Map(); // reports: uid -> {nomId:true}
+  let noms = [], cheers = new Map(), approvals = new Map(), reports = new Map(); // reports: uid -> {nomId:true}
   let blocked = {}, banned = new Set(), amBanned = false;
   const CN_ADJ = ["Brave","Bold","Loyal","Steady","Swift","Bright","Fierce","Calm","Mighty","Noble","Quick","Clever","Sharp","Strong","Valiant","Trusty"];
   const CN_ANI = ["Tiger","Eagle","Gorilla","Bulldog","Retriever","Falcon","Wolf","Bear","Lion","Hawk","Fox","Owl","Panther","Otter","Moose","Rhino"];
   function crewName(uid){ let h = 2166136261; for (const ch of String(uid || "")){ h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; }
     return CN_ADJ[h % 16] + "-" + CN_ANI[(h >>> 4) % 16] + "-" + (10 + (h >>> 8) % 90); }
+  // Scheduled missions: a moderator can pick when an approved mission goes live
+  function goLiveAt(n){ const a = approvals.get(n.id); return a && a.sched ? a.at : null; }
+  function isLive(n){ const a = approvals.get(n.id); return !!a && (!a.sched || a.at <= Date.now()); }
+  function startOf(n){ const t = goLiveAt(n); return t ? Math.max(t, n.createdAt || 0) : n.createdAt; }
   function isBlocked(n){ return !!(n.createdBy && n.createdBy !== me && blocked[n.createdBy]); }
   // Crew member of the week, and backup tips from each crew member (key = level)
   const WEEKLY = {
@@ -738,7 +743,7 @@ canvas.confetti{position:fixed;inset:0;pointer-events:none;z-index:30}
     const now = Date.now();
     let comments = 0, crew = 0;
     for (const m of cheers.values()){ const k = Object.keys(m || {}).length; comments += k; if (k) crew++; }
-    const done = noms.filter(n => approvals.has(n.id) && (now - n.createdAt >= MAX_AGE || countFor(n.id) >= MAX_CREW)).length;
+    const done = noms.filter(n => isLive(n) && (now - startOf(n) >= MAX_AGE || countFor(n.id) >= MAX_CREW)).length;
     $("st-comments").textContent = comments; $("st-done").textContent = done; $("st-crew").textContent = crew;
     const missions = Object.keys(mine()).length, idx = rankIndex(missions);
     const cur = RANKS[idx - 1], next = RANKS[idx];
@@ -775,8 +780,8 @@ canvas.confetti{position:fixed;inset:0;pointer-events:none;z-index:30}
       const n = noms.find(x => x.id === nid); if (!n) continue;
       events.push({t, text: (uid === me ? "You" : crewName(uid)) + " backed up " + (/^[AEIOU]/.test(n.platform || "") ? "an " : "a ") + (n.platform || "") + " post"});
     }
-    for (const n of noms) if (approvals.has(n.id) && !n.example && now - n.createdAt < 7 * 864e5){
-      events.push({t: n.createdAt, text: "New Level " + (n.level || 1) + " mission on " + (n.platform || "Other") + (CREW[n.level] ? ". " + CREW[n.level].name + " is on it" : "")});
+    for (const n of noms) if (isLive(n) && !n.example && now - startOf(n) < 7 * 864e5){
+      events.push({t: startOf(n), text: "New Level " + (n.level || 1) + " mission on " + (n.platform || "Other") + (CREW[n.level] ? ". " + CREW[n.level].name + " is on it" : "")});
     }
     events.sort((a, b) => b.t - a.t);
     const feed = $("feed");
@@ -849,16 +854,18 @@ canvas.confetti{position:fixed;inset:0;pointer-events:none;z-index:30}
     const now = Date.now();
     const pf = $("p-filter").value;
     const lf = Number($("l-filter").value) || 0;
-    const all = noms.map(n => ({...n, c: countFor(n.id), ok: approvals.has(n.id)}));
+    const all = noms.map(n => ({...n, createdAt: startOf(n), c: countFor(n.id), ok: isLive(n), sched: (approvals.has(n.id) && !isLive(n)) ? goLiveAt(n) : null}));
 
     // Moderator review queue: posts waiting for approval, and reported posts
     if (canEdit){
-      const pend = all.filter(n => !n.ok);
+      const pend = all.filter(n => !n.ok && !n.sched);
+      const sch = all.filter(n => n.sched).sort((a,b) => a.sched - b.sched);
       const rep = all.filter(n => n.ok && reportCount(n.id) > 0);
       const tq = all.filter(n => thanks.has(n.id) && !thanksOk.has(n.id));
       const rl = $("review-list"); rl.replaceChildren();
-      $("review").hidden = mode !== "active" || !(pend.length || rep.length || tq.length);
+      $("review").hidden = mode !== "active" || !(pend.length || sch.length || rep.length || tq.length);
       pend.forEach(n => rl.append(reviewRow(n, "pending")));
+      sch.forEach(n => rl.append(reviewRow(n, "scheduled")));
       rep.forEach(n => rl.append(reviewRow(n, "reported")));
       tq.forEach(n => rl.append(thanksRow(n, thanks.get(n.id))));
     } else { $("review").hidden = true; }
@@ -910,7 +917,7 @@ canvas.confetti{position:fixed;inset:0;pointer-events:none;z-index:30}
     top.append(chip(n.platform||"Other"));
     if (n.example) top.append(chip("Example","example"));
     if (n.forSelf) top.append(chip("Asked for backup","self"));
-    if (!n.ok) top.append(chip("Waiting for approval","pending"));
+    if (n.sched) top.append(chip("Scheduled","pending")); else if (!n.ok) top.append(chip("Waiting for approval","pending"));
     else if (n.c < 5) top.append(chip("Needs backup","needs"));
     const ms = [...MILESTONES].reverse().find(m => n.c >= m);
     if (n.ok && ms) top.append(chip(ms + "+ crew","milestone"));
@@ -936,13 +943,35 @@ canvas.confetti{position:fixed;inset:0;pointer-events:none;z-index:30}
     if (canEdit) { try { await db.doc("approvals/"+id).delete(); } catch {} }
   }
 
+  const schedVals = {};   // times typed into "go live" boxes, kept while the list refreshes
   function reviewRow(n, kind){
     const r = el("div","review-row"); r.dataset.id = n.id;
     const why = el("p","why", n.why || "No description.");
     const act = el("div","actions");
-    if (kind === "pending"){
-      const ok = el("button","primary small","Approve"); ok.type="button";
-      ok.onclick = async () => { ok.disabled=true; try { await db.doc("approvals/"+n.id).set({at:Date.now(), by:me}); } catch { ok.disabled=false; ok.textContent="Couldn't approve"; } };
+        if (kind === "scheduled"){
+      act.append(el("span","sched-when","Goes live " + new Date(n.sched).toLocaleString([], {weekday:"short", month:"short", day:"numeric", hour:"numeric", minute:"2-digit"})));
+      const now1 = el("button","primary small","Go live now"); now1.type="button";
+      now1.onclick = async () => { now1.disabled=true; try { await db.doc("approvals/"+n.id).set({at:Date.now(), by:me}); } catch { now1.disabled=false; now1.textContent="Couldn't update"; } };
+      const un = el("button","ghost"); un.type="button"; twoTap(un, "Unschedule", "Tap again to unschedule", async () => { try { await db.doc("approvals/"+n.id).delete(); } catch {} });
+      act.append(now1, un);
+    } else if (kind === "pending"){
+      const ok = el("button","primary small", schedVals[n.id] ? "Schedule" : "Approve"); ok.type="button";
+      const when = el("input","sched-in"); when.type = "datetime-local"; when.setAttribute("aria-label","Go live at (leave empty for now)");
+      when.title = "Go live at (leave empty for now)";
+      const pad = x => String(x).padStart(2,"0"), d0 = new Date(Date.now() + 6e4);
+      when.min = d0.getFullYear()+"-"+pad(d0.getMonth()+1)+"-"+pad(d0.getDate())+"T"+pad(d0.getHours())+":"+pad(d0.getMinutes());
+      when.value = schedVals[n.id] || "";
+      when.oninput = () => { schedVals[n.id] = when.value; ok.textContent = when.value ? "Schedule" : "Approve"; };
+      ok.onclick = async () => {
+        const t = when.value ? new Date(when.value).getTime() : 0;
+        if (when.value && !(t > Date.now())){ ok.textContent = "Pick a future time"; return; }
+        ok.disabled=true;
+        try {
+          await db.doc("approvals/"+n.id).set(t ? {at:t, by:me, scheduled:true} : {at:Date.now(), by:me});
+          delete schedVals[n.id];
+        } catch { ok.disabled=false; ok.textContent="Couldn't approve"; }
+      };
+      act.append(when);
       const no = el("button","ghost"); no.type="button"; twoTap(no, "Reject", "Tap again to reject", () => removePost(n.id));
       act.append(ok, no);
     } else {
@@ -1211,6 +1240,11 @@ canvas.confetti{position:fixed;inset:0;pointer-events:none;z-index:30}
       } finally { btn.disabled = false; }
     };
   })();
+  setInterval(() => {
+    const a = document.activeElement; if (a && a.classList && a.classList.contains("sched-in")) return;
+    const soon = [...approvals.values()].some(x => x.sched && x.at <= Date.now() && x.at > Date.now() - 120000);
+    if (soon) render();
+  }, 30000);
   // Night ops theme (remembered on this device)
   function syncBars(on){
     try {
@@ -1340,7 +1374,7 @@ canvas.confetti{position:fixed;inset:0;pointer-events:none;z-index:30}
       thanksOk = new Map(s.docs.map(x => [x.id, !!(x.data() || {}).ok])); render();
     }, () => {});
     db.collection("approvals").onSnapshot(s => {
-      approvals = new Set(s.docs.map(x => x.id)); render();
+      approvals = new Map(s.docs.map(x => { const d = x.data() || {}; return [x.id, {at: d.at || 0, sched: !!d.scheduled}]; })); render();
     }, () => {});
     if (me){
       db.doc("blocks/"+me).onSnapshot(s => {
