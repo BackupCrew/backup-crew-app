@@ -32,7 +32,7 @@ const db = admin.firestore();
   await admin.messaging().send({
     topic: "missions",
     notification: { title, body },
-    android: { priority: "high", notification: { icon: "ic_stat_crew", color: "#2F5BEA" } },
+    android: { priority: "high", notification: { icon: "ic_stat_crew", color: "#2F5BEA", channelId: "missions" } },
     apns: { payload: { aps: { sound: "default" } } }
   });
   console.log("Sent:", title);

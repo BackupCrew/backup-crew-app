@@ -5,7 +5,6 @@
   "plugins": {
     "FirebaseMessaging": {
       "presentationOptions": [
-        "alert",
         "sound"
       ]
     }

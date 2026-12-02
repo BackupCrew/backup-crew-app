@@ -337,6 +337,7 @@ canvas.confetti{position:fixed;inset:0;pointer-events:none;z-index:30}
 
 .tabs::after{content:"";position:fixed;left:0;right:0;bottom:0;height:max(8px, var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));background:var(--bg);pointer-events:none}
 .sched-in{width:auto;padding:6px 8px;font-size:.85rem}.sched-when{font-size:.85rem;font-weight:700;color:var(--accent)}
+dialog.words{border:0;border-radius:18px;padding:18px;width:min(420px,calc(100% - 32px));background:var(--surface);color:var(--ink);box-shadow:0 20px 60px rgba(10,16,40,.4)}dialog.words::backdrop{background:rgba(10,16,40,.55)}dialog.words h3{margin:0 0 12px;font-size:1rem}dialog.words .words-close{margin-top:12px;width:100%}
 </style>
 <style>.crew-tag{display:block;font-weight:700;color:var(--accent,inherit);text-transform:none;letter-spacing:0;margin-top:2px}</style>
 
@@ -797,6 +798,7 @@ canvas.confetti{position:fixed;inset:0;pointer-events:none;z-index:30}
     return got;
   }
   function toast(img, title, text){
+    $("toast").onclick = null;
     $("toast-img").src = img; $("toast-title").textContent = title; $("toast-text").textContent = text;
     const t = $("toast"); t.hidden = true; void t.offsetWidth; t.hidden = false;
     clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 3400);
@@ -1032,7 +1034,9 @@ canvas.confetti{position:fixed;inset:0;pointer-events:none;z-index:30}
     const b = el("button","cheer", done ? "✓ Mission complete" : "I commented on the post"); b.type="button";
     b.setAttribute("aria-pressed", done); b.disabled = !db || !me;
     b.onclick = () => toggleCheer(n.id, b);
-    act.append(cnt, b);
+    const nw = el("button","ghost words-btn","💬 Need words?"); nw.type = "button";
+    nw.onclick = () => openWords(st);
+    act.append(cnt, b, nw);
     if (db && (n.createdBy===me || canEdit)){
       const rm = el("button","ghost"); rm.type="button"; twoTap(rm, "Remove", "Tap again to remove", () => removePost(n.id)); act.append(rm);
     } else if (db && me){
@@ -1058,9 +1062,17 @@ canvas.confetti{position:fixed;inset:0;pointer-events:none;z-index:30}
         act.append(bk);
       }
     }
-    const sw = el("div","starter-wrap"); sw.append(el("p","starter-label","Don't know what to say? Use this:"), st);
-    c.append(...[topRow(n), crewTag(n), titleEl(n), linkEl(n), why, n.level === 5 ? el("div","danger",DANGER_TEXT) : null, thanksBlock(n), sw, act].filter(Boolean));
+    c.append(...[topRow(n), crewTag(n), titleEl(n), linkEl(n), why, n.level === 5 ? el("div","danger",DANGER_TEXT) : null, thanksBlock(n), act].filter(Boolean));
     return c;
+  }
+  // "Need words?" pop-up with a suggested comment (Another / Copy work inside it)
+  function openWords(st){
+    const d = document.createElement("dialog"); d.className = "words";
+    const x = el("button","ghost words-close","Close"); x.type = "button"; x.onclick = () => d.close();
+    d.append(el("h3", null, "Don't know what to say? Use this:"), st, x);
+    d.addEventListener("click", e => { if (e.target === d) d.close(); });
+    d.addEventListener("close", () => d.remove());
+    document.body.append(d); d.showModal();
   }
   function doneCard(n){
     const c = el("article","card completed"); c.dataset.id = n.id;
@@ -1214,7 +1226,9 @@ canvas.confetti{position:fixed;inset:0;pointer-events:none;z-index:30}
       $("alerts-text").textContent = note || (on ? "You'll get a notification when a new mission goes live." : "Get a notification when someone needs backup.");
     };
     const wait = ms => new Promise(r => setTimeout(r, ms));
+    const channel = () => fm.createChannel({id: "missions", name: "Mission alerts", description: "Pops up when someone needs backup", importance: 4, visibility: 1, vibration: true}).catch(() => {});
     async function subscribe(){
+      await channel();
       for (let i = 0; i < 4; i++){
         try { await fm.getToken(); await fm.subscribeToTopic({topic: "missions"}); return true; }
         catch { await wait(1500); }
@@ -1223,6 +1237,11 @@ canvas.confetti{position:fixed;inset:0;pointer-events:none;z-index:30}
     }
     $("alerts-panel").hidden = false; ui();
     try { fm.addListener("notificationActionPerformed", () => show("missions", true)); } catch {}
+    try { fm.addListener("notificationReceived", e => {
+      const n = (e && e.notification) || {};
+      toast(CREW_IMG.sunny, n.title || "New mission", (n.body || "Someone needs backup.") + " Tap to see it.");
+      $("toast").onclick = () => { $("toast").hidden = true; show("missions", true); };
+    }); } catch {}
     if (on){
       fm.checkPermissions().then(p => { if (p.receive === "granted") subscribe(); else { save(false); ui(); } }).catch(() => {});
     }
