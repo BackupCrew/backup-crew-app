@@ -338,6 +338,7 @@ canvas.confetti{position:fixed;inset:0;pointer-events:none;z-index:30}
 .tabs::after{content:"";position:fixed;left:0;right:0;bottom:0;height:max(8px, var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));background:var(--bg);pointer-events:none}
 .sched-in{width:auto;padding:6px 8px;font-size:.85rem}.sched-when{font-size:.85rem;font-weight:700;color:var(--accent)}
 dialog.words{border:0;border-radius:18px;padding:18px;width:min(420px,calc(100% - 32px));background:var(--surface);color:var(--ink);box-shadow:0 20px 60px rgba(10,16,40,.4)}dialog.words::backdrop{background:rgba(10,16,40,.55)}dialog.words h3{margin:0 0 12px;font-size:1rem}dialog.words .words-close{margin-top:12px;width:100%}
+.link-hint{margin:-4px 0 0;font-size:.82rem;color:var(--muted)}
 </style>
 <style>.crew-tag{display:block;font-weight:700;color:var(--accent,inherit);text-transform:none;letter-spacing:0;margin-top:2px}</style>
 
@@ -1062,7 +1063,8 @@ dialog.words{border:0;border-radius:18px;padding:18px;width:min(420px,calc(100% 
         act.append(bk);
       }
     }
-    c.append(...[topRow(n), crewTag(n), titleEl(n), linkEl(n), why, n.level === 5 ? el("div","danger",DANGER_TEXT) : null, thanksBlock(n), act].filter(Boolean));
+    const back = done ? null : el("p","link-hint", "This link takes you out of Backup Crew to the real post on " + (n.platform && n.platform !== "Other" ? n.platform : "another site") + ". Leave your comment there, then come back and tap \u201cI commented on the post.\u201d");
+    c.append(...[topRow(n), crewTag(n), titleEl(n), linkEl(n), back, why, n.level === 5 ? el("div","danger",DANGER_TEXT) : null, thanksBlock(n), act].filter(Boolean));
     return c;
   }
   // "Need words?" pop-up with a suggested comment (Another / Copy work inside it)
