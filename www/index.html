@@ -863,7 +863,7 @@ dialog.words{border:0;border-radius:18px;padding:18px;width:min(420px,calc(100% 
     if (canEdit){
       const pend = all.filter(n => !n.ok && !n.sched);
       const sch = all.filter(n => n.sched).sort((a,b) => a.sched - b.sched);
-      const rep = all.filter(n => n.ok && reportCount(n.id) > 0);
+      const rep = all.filter(n => n.ok && reportCount(n.id) > ((approvals.get(n.id) || {}).cleared || 0));
       const tq = all.filter(n => thanks.has(n.id) && !thanksOk.has(n.id));
       const rl = $("review-list"); rl.replaceChildren();
       $("review").hidden = mode !== "active" || !(pend.length || sch.length || rep.length || tq.length);
@@ -980,8 +980,11 @@ dialog.words{border:0;border-radius:18px;padding:18px;width:min(420px,calc(100% 
     } else {
       const k = reportCount(n.id);
       act.append(el("span","count", k + (k===1 ? " report" : " reports")));
+      // Keep post: the reports don't break the rules, so clear it from this list (it stays live)
+      const keep = el("button","primary small","Keep post"); keep.type="button";
+      keep.onclick = async () => { keep.disabled = true; try { await db.doc("approvals/"+n.id).set({cleared: k}, {merge: true}); } catch { keep.disabled = false; keep.textContent = "Couldn't update"; } };
       const rm = el("button","ghost"); rm.type="button"; twoTap(rm, "Remove post", "Tap again to remove", () => removePost(n.id));
-      act.append(rm);
+      act.append(keep, rm);
     }
     if (n.createdBy && n.createdBy !== me){
       const isB = banned.has(n.createdBy);
@@ -1395,7 +1398,7 @@ dialog.words{border:0;border-radius:18px;padding:18px;width:min(420px,calc(100% 
       thanksOk = new Map(s.docs.map(x => [x.id, !!(x.data() || {}).ok])); render();
     }, () => {});
     db.collection("approvals").onSnapshot(s => {
-      approvals = new Map(s.docs.map(x => { const d = x.data() || {}; return [x.id, {at: d.at || 0, sched: !!d.scheduled}]; })); render();
+      approvals = new Map(s.docs.map(x => { const d = x.data() || {}; return [x.id, {at: d.at || 0, sched: !!d.scheduled, cleared: d.cleared || 0}]; })); render();
     }, () => {});
     if (me){
       db.doc("blocks/"+me).onSnapshot(s => {
