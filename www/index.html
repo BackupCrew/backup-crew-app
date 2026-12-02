@@ -335,6 +335,7 @@ canvas.confetti{position:fixed;inset:0;pointer-events:none;z-index:30}
 :root[data-theme="dark"] header h1 mark{background:none;color:var(--marker)}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) header h1 mark{background:none;color:var(--marker)}}
 
+.tabs::after{content:"";position:fixed;left:0;right:0;bottom:0;height:max(8px, var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));background:var(--bg);pointer-events:none}
 </style>
 <style>.crew-tag{display:block;font-weight:700;color:var(--accent,inherit);text-transform:none;letter-spacing:0;margin-top:2px}</style>
 
@@ -1212,7 +1213,11 @@ canvas.confetti{position:fixed;inset:0;pointer-events:none;z-index:30}
   })();
   // Night ops theme (remembered on this device)
   function syncBars(on){
-    try { const sb = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.SystemBars; if (sb) sb.setStyle({style: on ? "DARK" : "LIGHT"}).catch(() => {}); } catch {}
+    try {
+      const P = window.Capacitor && window.Capacitor.Plugins; if (!P) return;
+      const paint = () => { try { if (P.ThemeColor) P.ThemeColor.setBackground({color: on ? "#0F1426" : "#F2F5FB"}).catch(() => {}); } catch {} };
+      if (P.SystemBars) P.SystemBars.setStyle({style: on ? "DARK" : "LIGHT"}).then(paint, paint); else paint();
+    } catch {}
   }
   function setNight(on){
     document.documentElement.setAttribute("data-theme", on ? "dark" : "light");

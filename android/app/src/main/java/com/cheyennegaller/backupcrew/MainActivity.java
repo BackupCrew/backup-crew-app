@@ -1,7 +1,14 @@
 package com.cheyennegaller.backupcrew;
 
+import android.os.Bundle;
 import com.getcapacitor.BridgeActivity;
 
-// Capacitor 8 draws the app edge to edge and passes the system bar sizes
-// to the web page (--safe-area-inset-*), so no custom inset code is needed.
-public class MainActivity extends BridgeActivity {}
+// Capacitor 8 passes the system bar sizes to the web page (--safe-area-inset-*).
+// ThemeColorPlugin keeps the strips behind the system bars the same color as Night ops.
+public class MainActivity extends BridgeActivity {
+    @Override
+    public void onCreate(Bundle savedInstanceState) {
+        registerPlugin(ThemeColorPlugin.class);
+        super.onCreate(savedInstanceState);
+    }
+}
