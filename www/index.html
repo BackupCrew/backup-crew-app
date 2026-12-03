@@ -1088,7 +1088,7 @@ dialog.words{border:0;border-radius:18px;padding:18px;width:min(420px,calc(100% 
     top.append(el("span","age",ago(n.createdAt)));
     const cnt = el("p","count");
     cnt.append(String(n.c) + " "); cnt.append(el("small",null, n.c===1 ? "crew member showed up" : "crew members showed up"));
-    c.append(...[top, crewTag(n), linkEl(n), el("p","why", n.why || ""), thanksBlock(n), cnt].filter(Boolean));
+    c.append(...[top, crewTag(n), titleEl(n), linkEl(n), el("p","why", n.why || ""), thanksBlock(n), cnt].filter(Boolean));
     return c;
   }
   function crewTag(n){
