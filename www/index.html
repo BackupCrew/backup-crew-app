@@ -339,6 +339,7 @@ canvas.confetti{position:fixed;inset:0;pointer-events:none;z-index:30}
 .sched-in{width:auto;padding:6px 8px;font-size:.85rem}.sched-when{font-size:.85rem;font-weight:700;color:var(--accent)}
 dialog.words{border:0;border-radius:18px;padding:18px;width:min(420px,calc(100% - 32px));background:var(--surface);color:var(--ink);box-shadow:0 20px 60px rgba(10,16,40,.4)}dialog.words::backdrop{background:rgba(10,16,40,.55)}dialog.words h3{margin:0 0 12px;font-size:1rem}dialog.words .words-close{margin-top:12px;width:100%}
 .link-hint{margin:-4px 0 0;font-size:.82rem;color:var(--muted)}
+.blocked-list{display:grid;gap:8px}.blocked-row{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:700}
 </style>
 <style>.crew-tag{display:block;font-weight:700;color:var(--accent,inherit);text-transform:none;letter-spacing:0;margin-top:2px}</style>
 
@@ -377,6 +378,11 @@ dialog.words{border:0;border-radius:18px;padding:18px;width:min(420px,calc(100% 
         <div class="ph"><h3>Mission alerts</h3><small id="alerts-state">Off</small></div>
         <p class="hint" id="alerts-text">Get a notification when someone needs backup.</p>
         <button type="button" class="secondary small" id="alerts-btn">Turn on mission alerts</button>
+      </div>
+      <div class="panel blocked-panel" id="blocked-panel" hidden>
+        <div class="ph"><h3>Blocked</h3></div>
+        <p class="hint">You don't see missions from these crew members. Unblock to see them again.</p>
+        <div id="blocked-list" class="blocked-list"></div>
       </div>
       <div class="panel stickers-panel">
         <div class="ph"><h3>Crew sticker collection</h3><small id="sticker-count">0 of 5</small></div>
@@ -850,7 +856,25 @@ dialog.words{border:0;border-radius:18px;padding:18px;width:min(420px,calc(100% 
   function render(){
     const focusId = document.activeElement && document.activeElement.id && document.activeElement.id.startsWith("ty-") ? document.activeElement.id : null;
     renderInner();
+    renderBlocked();
     if (focusId && $(focusId)){ const f = $(focusId); f.focus({preventScroll:true}); f.setSelectionRange(f.value.length, f.value.length); }
+  }
+  // Blocked list on Home, with Unblock
+  function renderBlocked(){
+    const ids = Object.keys(blocked || {});
+    $("blocked-panel").hidden = !ids.length;
+    $("blocked-list").replaceChildren(...ids.map(uid => {
+      const row = el("div","blocked-row");
+      const ub = el("button","ghost","Unblock"); ub.type = "button";
+      ub.onclick = async () => {
+        ub.disabled = true;
+        const next = {...blocked}; delete next[uid];
+        try { await db.doc("blocks/"+me).set({uids: next}); blocked = next; render(); }
+        catch { ub.disabled = false; ub.textContent = "Couldn't unblock"; }
+      };
+      row.append(el("span", null, crewName(uid)), ub);
+      return row;
+    }));
   }
   function renderInner(){
     updateHome();
@@ -1060,7 +1084,7 @@ dialog.words{border:0;border-radius:18px;padding:18px;width:min(420px,calc(100% 
           try { await db.doc("blocks/"+me).set({uids: next}); }
           catch { feedMsg("Couldn't block right now. Try again.", true); return; }
           blocked = next;
-          feedMsg("Blocked. You won't see missions from this person anymore.");
+          feedMsg("Blocked. You won't see missions from this person anymore. To undo, go to Blocked on the Home screen.");
           render();
         });
         act.append(bk);
