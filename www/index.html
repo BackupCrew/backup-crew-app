@@ -1,5 +1,5 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:var(--safe-area-inset-top,env(safe-area-inset-top,0px));padding-bottom:var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))}html{scroll-padding-top:var(--safe-area-inset-top,env(safe-area-inset-top,0px))}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Backup Crew"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#F2F5FB"><script src="firebase-app-compat.js"></script><script src="firebase-auth-compat.js"></script><script src="firebase-firestore-compat.js"></script></head><body>
-<div id="intro" role="img" aria-label="Backup Crew. We've got your six." hidden><div class="row" id="intro-row"></div><div class="ban" id="intro-ban"></div><div class="ttl" id="intro-ttl"><b>Backup Crew.</b><span>We've got your six.</span></div><div class="skip">Tap to skip</div></div>
+<div id="intro" role="img" aria-label="Backup Crew. We've got your six." hidden><div class="row" id="intro-row"></div><div class="ban" id="intro-ban"></div><video class="vid" id="intro-vid" muted playsinline preload="auto" src="crew-intro.mp4"></video><div class="ttl" id="intro-ttl"><b>Backup Crew.</b><span>We've got your six.</span></div><div class="skip">Tap to skip</div></div>
 
 <script>
 /* Backup Crew data layer (website + phone app): a shared Firestore database.
@@ -358,6 +358,9 @@ dialog.words{border:0;border-radius:18px;padding:18px;width:min(420px,calc(100% 
 #intro .ttl.in{opacity:1;transform:none}
 #intro .ttl b{display:block;font-size:30px;letter-spacing:.01em}
 #intro .ttl span{display:inline-block;margin-top:6px;font-size:20px;font-weight:800;color:#18203A;background:#FFD43B;padding:2px 10px;border-radius:6px}
+#intro .vid{position:absolute;left:50%;top:44%;width:min(96vw,620px);margin-left:calc(min(96vw,620px)/-2);transform:translateY(-50%);border-radius:18px;box-shadow:0 18px 50px rgba(0,0,0,.5);opacity:0;transition:opacity .35s ease}
+#intro .vid.in{opacity:1}
+#intro.v .ttl{top:calc(44% + min(96vw,620px)*0.165 + 22px)}
 #intro .skip{position:absolute;bottom:calc(24px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));left:0;right:0;text-align:center;color:rgba(255,255,255,.55);font-size:13px}
 </style>
 <style>.crew-tag{display:block;font-weight:700;color:var(--accent,inherit);text-transform:none;letter-spacing:0;margin-top:2px}</style>
@@ -1328,21 +1331,34 @@ dialog.words{border:0;border-radius:18px;padding:18px;width:min(420px,calc(100% 
     box.hidden = false;
     var ban = document.querySelector("figure.banner img");
     if (ban) $("intro-ban").style.backgroundImage = "url(" + ban.src + ")";
-    var who = ["rocky","sunny","skye","valor","tank"], from = [[-260,-320,-25],[0,-420,20],[300,-300,30],[-300,320,-20],[280,340,25]];
-    var gap = Math.min(76, (window.innerWidth - 40) / 5), els = [];
-    who.forEach(function(k, i){
-      var c = document.createElement("div"); c.className = "cm";
-      c.style.backgroundImage = "url(" + CREW_IMG[k] + ")";
-      c.style.setProperty("--tx", ((i - 2) * gap) + "px"); c.style.setProperty("--fx", from[i][0] + "px"); c.style.setProperty("--fy", from[i][1] + "px"); c.style.setProperty("--r", from[i][2] + "deg");
-      $("intro-row").append(c); els.push(c);
-      setTimeout(function(){ c.classList.add("in"); }, 150 + i * 180);
-    });
     var t = [], done = false;
-    function finish(){ if (done) return; done = true; t.forEach(clearTimeout); box.classList.add("out"); setTimeout(function(){ box.remove(); }, 520); }
-    t.push(setTimeout(function(){ els.forEach(function(c){ c.classList.remove("in"); c.classList.add("go"); }); }, 1450));
-    t.push(setTimeout(function(){ $("intro-ban").classList.add("in"); }, 1650));
-    t.push(setTimeout(function(){ $("intro-ttl").classList.add("in"); }, 1950));
-    t.push(setTimeout(finish, 3300));
+    function finish(){ if (done) return; done = true; t.forEach(clearTimeout); try { vid.pause(); } catch {} box.classList.add("out"); setTimeout(function(){ box.remove(); }, 520); }
+    var vid = $("intro-vid"), usedVideo = false, usedCss = false;
+    function cssIntro(){
+      if (done || usedVideo || usedCss) return; usedCss = true; try { vid.remove(); } catch {}
+      var who = ["rocky","sunny","skye","valor","tank"], from = [[-260,-320,-25],[0,-420,20],[300,-300,30],[-300,320,-20],[280,340,25]];
+      var gap = Math.min(76, (window.innerWidth - 40) / 5), els = [];
+      who.forEach(function(k, i){
+        var c = document.createElement("div"); c.className = "cm";
+        c.style.backgroundImage = "url(" + CREW_IMG[k] + ")";
+        c.style.setProperty("--tx", ((i - 2) * gap) + "px"); c.style.setProperty("--fx", from[i][0] + "px"); c.style.setProperty("--fy", from[i][1] + "px"); c.style.setProperty("--r", from[i][2] + "deg");
+        $("intro-row").append(c); els.push(c);
+        t.push(setTimeout(function(){ c.classList.add("in"); }, 150 + i * 180));
+      });
+      t.push(setTimeout(function(){ els.forEach(function(c){ c.classList.remove("in"); c.classList.add("go"); }); }, 1450));
+      t.push(setTimeout(function(){ $("intro-ban").classList.add("in"); }, 1650));
+      t.push(setTimeout(function(){ $("intro-ttl").classList.add("in"); }, 1950));
+      t.push(setTimeout(finish, 3300));
+    }
+    // Firefly video first; if it can't autoplay (e.g. Low Power Mode), use the animated version
+    vid.addEventListener("playing", function(){
+      if (done || usedVideo || usedCss) return; usedVideo = true; box.classList.add("v"); vid.classList.add("in");
+      t.push(setTimeout(function(){ $("intro-ttl").classList.add("in"); }, 3100));
+      t.push(setTimeout(finish, 4900));
+    });
+    vid.addEventListener("error", cssIntro);
+    try { var pr = vid.play(); if (pr && pr.catch) pr.catch(cssIntro); } catch (e) { cssIntro(); }
+    t.push(setTimeout(function(){ if (!usedVideo) cssIntro(); }, 1200));
     box.addEventListener("click", finish);
   })();
   // Night ops theme (remembered on this device)
