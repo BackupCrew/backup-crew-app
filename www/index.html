@@ -1,5 +1,5 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:var(--safe-area-inset-top,env(safe-area-inset-top,0px));padding-bottom:var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))}html{scroll-padding-top:var(--safe-area-inset-top,env(safe-area-inset-top,0px))}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Backup Crew"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#F2F5FB"><script src="firebase-app-compat.js"></script><script src="firebase-auth-compat.js"></script><script src="firebase-firestore-compat.js"></script></head><body>
-<div id="intro" role="img" aria-label="Backup Crew. We've got your six." hidden><div class="row" id="intro-row"></div><div class="ban" id="intro-ban"></div><video class="vid" id="intro-vid" muted playsinline preload="auto" src="crew-intro.mp4"></video><div class="ttl" id="intro-ttl"><b>Backup Crew.</b><span>We've got your six.</span></div><div class="skip">Tap to skip</div></div>
+<div id="intro" role="img" aria-label="Backup Crew. We've got your six." hidden><div class="row" id="intro-row"></div><div class="ban" id="intro-ban"></div><video class="vid" id="intro-vid" muted playsinline preload="auto" src="crew-intro.mp4"></video><div class="ttl" id="intro-ttl"><b>Backup Crew.</b><span>We've got your six.</span></div><div class="go" id="intro-go">&#9654; Tap to start your mission</div><div class="skip">Tap to skip</div></div>
 
 <script>
 /* Backup Crew data layer (website + phone app): a shared Firestore database.
@@ -361,6 +361,10 @@ dialog.words{border:0;border-radius:18px;padding:18px;width:min(420px,calc(100% 
 #intro .vid{position:absolute;left:50%;top:44%;width:min(96vw,620px);margin-left:calc(min(96vw,620px)/-2);transform:translateY(-50%);border-radius:18px;box-shadow:0 18px 50px rgba(0,0,0,.5);opacity:0;transition:opacity .35s ease}
 #intro .vid.in{opacity:1}
 #intro.v .ttl{top:calc(44% + min(96vw,620px)*0.165 + 22px)}
+#intro .go{position:absolute;left:50%;bottom:calc(64px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));transform:translateX(-50%) translateY(10px);white-space:nowrap;font-weight:800;font-size:19px;color:#18203A;background:#FFD43B;padding:12px 22px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .4s ease,transform .4s ease}
+#intro.ready .go{opacity:1;transform:translateX(-50%);animation:goPulse 1.6s ease-in-out .4s infinite}
+@keyframes goPulse{0%,100%{box-shadow:0 8px 24px rgba(0,0,0,.45),0 0 0 0 rgba(255,212,59,.6)}50%{box-shadow:0 8px 24px rgba(0,0,0,.45),0 0 0 14px rgba(255,212,59,0)}}
+#intro.ready .skip{display:none}
 #intro .skip{position:absolute;bottom:calc(24px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));left:0;right:0;text-align:center;color:rgba(255,255,255,.55);font-size:13px}
 </style>
 <style>.crew-tag{display:block;font-weight:700;color:var(--accent,inherit);text-transform:none;letter-spacing:0;margin-top:2px}</style>
@@ -1328,7 +1332,8 @@ dialog.words{border:0;border-radius:18px;padding:18px;width:min(420px,calc(100% 
     var box = $("intro"); if (!box) return;
     var vid = $("intro-vid"), snd = $("intro-snd");
     var t = [], done = true, usedVideo = false, usedCss = false;
-    function finish(){ if (done) return; done = true; t.forEach(clearTimeout); t = []; try { vid.pause(); } catch {} box.classList.add("out"); setTimeout(function(){ if (done) box.hidden = true; }, 520); }
+    function finish(){ if (done) return; done = true; t.forEach(clearTimeout); t = []; try { vid.pause(); } catch {} box.classList.remove("ready"); box.classList.add("out"); setTimeout(function(){ if (done) box.hidden = true; }, 520); }
+    function ready(){ if (done) return; $("intro-ttl").classList.add("in"); box.classList.add("ready"); }
     function cssIntro(){
       if (done || usedVideo || usedCss) return; usedCss = true; vid.classList.remove("in"); try { vid.pause(); } catch {}
       var who = ["rocky","sunny","skye","valor","tank"], from = [[-260,-320,-25],[0,-420,20],[300,-300,30],[-300,320,-20],[280,340,25]];
@@ -1343,19 +1348,19 @@ dialog.words{border:0;border-radius:18px;padding:18px;width:min(420px,calc(100% 
       t.push(setTimeout(function(){ els.forEach(function(c){ c.classList.remove("in"); c.classList.add("go"); }); }, 1450));
       t.push(setTimeout(function(){ $("intro-ban").classList.add("in"); }, 1650));
       t.push(setTimeout(function(){ $("intro-ttl").classList.add("in"); }, 1950));
-      t.push(setTimeout(finish, 3300));
+      t.push(setTimeout(ready, 2600));
     }
     vid.addEventListener("playing", function(){
       if (done || usedVideo || usedCss) return; usedVideo = true; box.classList.add("v"); vid.classList.add("in");
       t.push(setTimeout(function(){ $("intro-ttl").classList.add("in"); }, 3100));
-      t.push(setTimeout(finish, 4900));
+      t.push(setTimeout(ready, 3100));
     });
     vid.addEventListener("error", cssIntro);
     if (snd) snd.addEventListener("click", function(e){ e.stopPropagation(); vid.muted = !vid.muted; snd.innerHTML = vid.muted ? "&#128266; Sound on" : "&#128263; Sound off"; if (vid.paused) vid.play(); });
     box.addEventListener("click", finish);
     function start(){
       t.forEach(clearTimeout); t = []; done = false; usedVideo = false; usedCss = false;
-      box.classList.remove("out", "v"); box.hidden = false;
+      box.classList.remove("out", "v", "ready"); box.hidden = false;
       $("intro-row").replaceChildren(); $("intro-ban").classList.remove("in"); $("intro-ttl").classList.remove("in"); vid.classList.remove("in");
       var ban = document.querySelector("figure.banner img");
       if (ban) $("intro-ban").style.backgroundImage = "url(" + ban.src + ")";
