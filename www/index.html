@@ -251,6 +251,12 @@ label.lvl:has(input:checked){border-color:var(--accent);box-shadow:inset 0 0 0 1
 .crew-row div{display:grid;gap:2px;min-width:0}
 .crew-row b{font-size:.95rem}
 .crew-row small{color:var(--muted);font-size:.84rem;line-height:1.35}
+.crew-pic{position:relative;padding:0;border:0;background:none;cursor:pointer;border-radius:50%;width:56px;height:56px}
+.crew-pic::after{content:"\1F50A";position:absolute;right:-4px;bottom:-4px;width:22px;height:22px;border-radius:50%;background:var(--surface);border:1px solid var(--line);font-size:11px;line-height:20px;text-align:center}
+.crew-pic.talk img{animation:crewTalk .5s ease-in-out infinite alternate}
+@keyframes crewTalk{from{transform:scale(1)}to{transform:scale(1.08) rotate(-3deg)}}
+.crew-say{grid-column:1/-1;position:relative;background:#2F7BFF;color:#fff;font-weight:700;font-size:.9rem;line-height:1.35;padding:10px 12px;border-radius:12px;margin-top:2px}
+.crew-say::before{content:"";position:absolute;left:20px;top:-7px;border:7px solid transparent;border-top:0;border-bottom-color:#2F7BFF}
 
 /* v5: ranks, stats, celebration */
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -445,7 +451,7 @@ dialog.words{border:0;border-radius:18px;padding:18px;width:min(420px,calc(100% 
       </div>
       <div class="panel crew">
         <h3>Meet the crew</h3>
-        <p class="hint">The worse the bullying, the bigger the crew member who shows up.</p>
+        <p class="hint">The worse the bullying, the bigger the crew member who shows up. Tap a crew member to hear from them.</p>
         <div id="crew-list" class="crew-list"></div>
       </div>
       <div class="panel rules">
@@ -1155,6 +1161,26 @@ dialog.words{border:0;border-radius:18px;padding:18px;width:min(420px,calc(100% 
     const sp = el("span"); sp.append(el("b", null, c.name + " is on it"), el("small", null, "Level " + n.level + " · " + c.title));
     t.append(im, sp); return t;
   }
+  // Meet the crew: tap a picture to hear from them (voice files in crew/voice/)
+  const CREW_SAYS = {
+    1: "Rocky here! Sometimes the best backup is just good news. Let's lift someone up!",
+    2: "Captain Sunny reporting! When the mean comments pile up, we show up louder with good ones.",
+    3: "Skye on lookout! When a post starts spreading, I spot it and call in the crew fast.",
+    4: "Valor here. When it gets personal, I stand right beside them. Nobody faces it alone.",
+    5: "Tank on duty. When it's dangerous, tell a trusted adult and report it. I've got your six."
+  };
+  const CREW_KEY = {1:"rocky", 2:"sunny", 3:"skye", 4:"valor", 5:"tank"};
+  let crewAudio = null, crewPic = null;
+  function crewSpeak(lv, pic, say){
+    document.querySelectorAll(".crew-say").forEach(b => { if (b !== say) b.hidden = true; });
+    if (crewAudio){ try { crewAudio.pause(); } catch {} crewAudio = null; }
+    if (crewPic) crewPic.classList.remove("talk");
+    say.hidden = false;
+    const a = new Audio("crew/voice/" + CREW_KEY[lv] + ".mp3?v=1"); crewAudio = a; crewPic = pic;
+    a.onplaying = () => { if (crewAudio === a) pic.classList.add("talk"); };
+    a.onended = a.onerror = () => pic.classList.remove("talk");
+    try { const pr = a.play(); if (pr && pr.catch) pr.catch(() => pic.classList.remove("talk")); } catch {}
+  }
   function buildCrew(){
     const pk = $("level-picker"), cl = $("crew-list");
     for (const lv of [1,2,3,4,5]){
@@ -1168,7 +1194,10 @@ dialog.words{border:0;border-radius:18px;padding:18px;width:min(420px,calc(100% 
       const row = el("div","crew-row");
       const im2 = document.createElement("img"); im2.src = c.img; im2.alt = c.name + ", " + c.who;
       const d = el("div"); d.append(el("b", null, c.name + ", " + c.who), el("small", null, "Level " + lv + ": " + c.title + ". " + c.desc));
-      row.append(im2, d); cl.append(row);
+      const pic = el("button","crew-pic"); pic.type = "button"; pic.setAttribute("aria-label", "Hear from " + c.name); pic.append(im2);
+      const say = el("div","crew-say", "\u201C" + CREW_SAYS[lv] + "\u201D"); say.hidden = true;
+      pic.onclick = () => crewSpeak(lv, pic, say);
+      row.append(pic, d, say); cl.append(row);
       const opt = document.createElement("option"); opt.value = String(lv); opt.textContent = "Level " + lv + " · " + c.name; $("l-filter").append(opt);
     }
   }
