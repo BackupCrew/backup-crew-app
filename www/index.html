@@ -456,6 +456,7 @@ dialog.words{border:0;border-radius:18px;padding:18px;width:min(420px,calc(100% 
         </ul>
       </div>
       <div class="links">
+        <button type="button" class="linkbtn" id="go-intro">&#9654; Watch the intro</button>
         <a class="linkbtn" href="https://backupcrew.org/how-to.html" target="_blank" rel="noopener">How to use</a>
         <button type="button" class="linkbtn" id="go-tips">Backup tips</button>
         <button type="button" class="linkbtn" id="go-privacy">Privacy &amp; safety</button>
@@ -1322,20 +1323,14 @@ dialog.words{border:0;border-radius:18px;padding:18px;width:min(420px,calc(100% 
     if (soon) render();
   }, 30000);
 
-  // Intro: the crew flies in and comes together (once each time the app opens)
+  // Intro: the crew comes together (once each time the app opens; "Watch the intro" replays it)
   (function(){
     var box = $("intro"); if (!box) return;
-    var seen = false; try { seen = sessionStorage.getItem("kc-intro") === "1"; sessionStorage.setItem("kc-intro", "1"); } catch {}
-    var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (seen || reduce) { box.remove(); return; }
-    box.hidden = false;
-    var ban = document.querySelector("figure.banner img");
-    if (ban) $("intro-ban").style.backgroundImage = "url(" + ban.src + ")";
-    var t = [], done = false;
-    function finish(){ if (done) return; done = true; t.forEach(clearTimeout); try { vid.pause(); } catch {} box.classList.add("out"); setTimeout(function(){ box.remove(); }, 520); }
-    var vid = $("intro-vid"), usedVideo = false, usedCss = false;
+    var vid = $("intro-vid"), snd = $("intro-snd");
+    var t = [], done = true, usedVideo = false, usedCss = false;
+    function finish(){ if (done) return; done = true; t.forEach(clearTimeout); t = []; try { vid.pause(); } catch {} box.classList.add("out"); setTimeout(function(){ if (done) box.hidden = true; }, 520); }
     function cssIntro(){
-      if (done || usedVideo || usedCss) return; usedCss = true; try { vid.remove(); } catch {}
+      if (done || usedVideo || usedCss) return; usedCss = true; vid.classList.remove("in"); try { vid.pause(); } catch {}
       var who = ["rocky","sunny","skye","valor","tank"], from = [[-260,-320,-25],[0,-420,20],[300,-300,30],[-300,320,-20],[280,340,25]];
       var gap = Math.min(76, (window.innerWidth - 40) / 5), els = [];
       who.forEach(function(k, i){
@@ -1350,16 +1345,30 @@ dialog.words{border:0;border-radius:18px;padding:18px;width:min(420px,calc(100% 
       t.push(setTimeout(function(){ $("intro-ttl").classList.add("in"); }, 1950));
       t.push(setTimeout(finish, 3300));
     }
-    // Firefly video first; if it can't autoplay (e.g. Low Power Mode), use the animated version
     vid.addEventListener("playing", function(){
       if (done || usedVideo || usedCss) return; usedVideo = true; box.classList.add("v"); vid.classList.add("in");
       t.push(setTimeout(function(){ $("intro-ttl").classList.add("in"); }, 3100));
       t.push(setTimeout(finish, 4900));
     });
     vid.addEventListener("error", cssIntro);
-    try { var pr = vid.play(); if (pr && pr.catch) pr.catch(cssIntro); } catch (e) { cssIntro(); }
-    t.push(setTimeout(function(){ if (!usedVideo) cssIntro(); }, 1200));
+    if (snd) snd.addEventListener("click", function(e){ e.stopPropagation(); vid.muted = !vid.muted; snd.innerHTML = vid.muted ? "&#128266; Sound on" : "&#128263; Sound off"; if (vid.paused) vid.play(); });
     box.addEventListener("click", finish);
+    function start(){
+      t.forEach(clearTimeout); t = []; done = false; usedVideo = false; usedCss = false;
+      box.classList.remove("out", "v"); box.hidden = false;
+      $("intro-row").replaceChildren(); $("intro-ban").classList.remove("in"); $("intro-ttl").classList.remove("in"); vid.classList.remove("in");
+      var ban = document.querySelector("figure.banner img");
+      if (ban) $("intro-ban").style.backgroundImage = "url(" + ban.src + ")";
+      if (snd){ vid.muted = true; snd.innerHTML = "&#128266; Sound on"; }
+      try { vid.currentTime = 0; } catch {}
+      try { var pr = vid.play(); if (pr && pr.catch) pr.catch(cssIntro); } catch (e) { cssIntro(); }
+      t.push(setTimeout(function(){ if (!usedVideo) cssIntro(); }, 1200));
+    }
+    if ($("go-intro")) $("go-intro").onclick = start;
+    var fig = document.querySelector("figure.banner"); if (fig){ fig.style.cursor = "pointer"; fig.title = "Watch the intro"; fig.addEventListener("click", start); }
+    var seen = false; try { seen = sessionStorage.getItem("kc-intro") === "1"; sessionStorage.setItem("kc-intro", "1"); } catch {}
+    var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!seen && !reduce) start();
   })();
   // Night ops theme (remembered on this device)
   function syncBars(on){
