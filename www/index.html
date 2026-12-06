@@ -1205,9 +1205,11 @@ dialog.words{border:0;border-radius:18px;padding:18px;width:min(420px,calc(100% 
     crewDlg.querySelector(".again").onclick = () => crewSpeak(lv);
     st.classList.remove("has-vid", "talk");
     v.loop = true; v.muted = true;
-    v.onloadeddata = () => { st.classList.add("has-vid"); try { v.play(); } catch {} };
+    v.onplaying = () => st.classList.add("has-vid");
     v.onerror = () => st.classList.remove("has-vid");
-    v.src = "crew/anim/" + key + ".mp4?v=1";
+    v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.setAttribute("webkit-playsinline", "");
+    v.src = "crew/anim/" + key + ".mp4?v=2"; v.load();
+    try { const vp = v.play(); if (vp && vp.catch) vp.catch(() => {}); } catch {}
     const a = new Audio("crew/voice/" + key + ".mp3?v=2"); crewAudio = a;
     a.onplaying = () => { if (crewAudio === a) st.classList.add("talk"); };
     a.onended = () => { st.classList.remove("talk"); v.loop = false; };
