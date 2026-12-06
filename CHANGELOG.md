@@ -13,8 +13,10 @@ Both the app and backupcrew.org have all of these.
 - Levels 4 and 5 descriptions rewritten as full sentences
 - The words "kind" and "kindness" removed everywhere (Backup tips, Backup Hero, supportive comments)
 
+- The intro has sound (Sound on button), a Replay button and subtitles
+
 Website only:
-- The intro has sound, a Replay button and subtitles; on computers it fits the page column
+- On computers the intro fits the page column
 - How-to animation with a voice-over (Voice by ElevenLabs)
 - Home button on every subpage
 
