@@ -1165,7 +1165,7 @@ dialog.words{border:0;border-radius:18px;padding:18px;width:min(420px,calc(100% 
   const CREW_SAYS = {
     1: "Rocky here! Sometimes the best backup is just good news. Let's lift someone up!",
     2: "Captain Sunny reporting! When the mean comments pile up, we show up louder with good ones.",
-    3: "Skye on lookout! When a post starts spreading, I spot it and call in the crew fast.",
+    3: "Bonjour, crew! Skye on lookout! When a post starts spreading, I spot it and call in the crew fast. Allez, let's go!",
     4: "Valor here. When it gets personal, I stand right beside them. Nobody faces it alone.",
     5: "Tank on duty. When it's dangerous, tell a trusted adult and report it. I've got your six."
   };
@@ -1176,7 +1176,7 @@ dialog.words{border:0;border-radius:18px;padding:18px;width:min(420px,calc(100% 
     if (crewAudio){ try { crewAudio.pause(); } catch {} crewAudio = null; }
     if (crewPic) crewPic.classList.remove("talk");
     say.hidden = false;
-    const a = new Audio("crew/voice/" + CREW_KEY[lv] + ".mp3?v=1"); crewAudio = a; crewPic = pic;
+    const a = new Audio("crew/voice/" + CREW_KEY[lv] + ".mp3?v=2"); crewAudio = a; crewPic = pic;
     a.onplaying = () => { if (crewAudio === a) pic.classList.add("talk"); };
     a.onended = a.onerror = () => pic.classList.remove("talk");
     try { const pr = a.play(); if (pr && pr.catch) pr.catch(() => pic.classList.remove("talk")); } catch {}
