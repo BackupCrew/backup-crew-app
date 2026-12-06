@@ -1474,7 +1474,8 @@ dialog.words{border:0;border-radius:18px;padding:18px;width:min(420px,calc(100% 
     }
     if ($("go-intro")) $("go-intro").onclick = start;
     var fig = document.querySelector("figure.banner"); if (fig){ fig.style.cursor = "pointer"; fig.title = "Watch the intro"; fig.addEventListener("click", start); }
-    var seen = false; try { seen = sessionStorage.getItem("kc-intro") === "1"; sessionStorage.setItem("kc-intro", "1"); } catch {}
+    // the app plays the intro only the first time after install; "Watch the intro" replays it any time
+    var seen = false; try { seen = localStorage.getItem("kc-intro-seen") === "1"; localStorage.setItem("kc-intro-seen", "1"); } catch {}
     var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (!seen && !reduce) start();
   })();
