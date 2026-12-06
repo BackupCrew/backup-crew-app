@@ -174,7 +174,7 @@
       cap = document.getElementById("w-cap"), num = document.getElementById("w-n"), play = document.getElementById("w-play"),
       dots = document.getElementById("w-dots"), vbtn = document.getElementById("w-voice");
   var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var AUTOSTART = false;   // the app's copy sets this to false: it waits for Play, then plays with the voice on
+  var AUTOSTART = false;   // waits for Play, then plays with the voice on
   var voiceOn = false, voiceTouched = false, audio = new Audio(); audio.preload = "auto";
   var imgs = F.map(function(f, k){ var im = document.createElement("img"); im.alt = f.c; im.decoding = "async"; if (k < 2) im.src = f.i; scr.append(im); return im; });
   var subImgs = {};
