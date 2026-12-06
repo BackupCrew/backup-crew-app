@@ -1182,6 +1182,7 @@ dialog.words{border:0;border-radius:18px;padding:18px;width:min(420px,calc(100% 
   };
   const CREW_KEY = {1:"rocky", 2:"sunny", 3:"skye", 4:"valor", 5:"tank"};
   // Crew pop-up: plays crew/anim/<name>.mp4 if it exists (otherwise the picture bounces), with the voice clip
+  const CREW_VID_SOUND = {skye:true};   // these animations already have the voice in them
   let crewAudio = null, crewDlg = null;
   function crewStop(){
     if (crewAudio){ try { crewAudio.pause(); } catch {} crewAudio = null; }
@@ -1204,11 +1205,18 @@ dialog.words{border:0;border-radius:18px;padding:18px;width:min(420px,calc(100% 
     crewDlg.querySelector(".ln").textContent = "\u201C" + CREW_SAYS[lv] + "\u201D";
     crewDlg.querySelector(".again").onclick = () => crewSpeak(lv);
     st.classList.remove("has-vid", "talk");
-    v.loop = false; v.muted = true;
+    const own = !!CREW_VID_SOUND[key];
+    v.loop = false; v.muted = !own;
     v.onplaying = () => st.classList.add("has-vid");
     v.onerror = () => st.classList.remove("has-vid");
-    v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.setAttribute("webkit-playsinline", "");
-    v.src = "crew/anim/" + key + ".mp4?v=4"; v.load();
+    if (own){ v.removeAttribute("muted"); v.onended = () => st.classList.remove("talk"); } else { v.setAttribute("muted", ""); v.onended = null; } v.setAttribute("playsinline", ""); v.setAttribute("webkit-playsinline", "");
+    v.src = "crew/anim/" + key + ".mp4?v=5"; v.load();
+    if (own){
+      st.classList.add("talk");
+      if (!crewDlg.open) crewDlg.showModal();
+      try { const vp = v.play(); if (vp && vp.catch) vp.catch(() => { v.muted = true; v.play().catch(() => {}); const a = new Audio("crew/voice/" + key + ".mp3?v=2"); crewAudio = a; a.play().catch(() => {}); }); } catch {}
+      return;
+    }
     try { const vp = v.play(); if (vp && vp.catch) vp.catch(() => {}); } catch {}
     const a = new Audio("crew/voice/" + key + ".mp3?v=2"); crewAudio = a;
     a.onplaying = () => { if (crewAudio === a) st.classList.add("talk"); };
