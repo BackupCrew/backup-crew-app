@@ -393,6 +393,15 @@ dialog.words{border:0;border-radius:18px;padding:18px;width:min(420px,calc(100% 
 #intro .cap.in{opacity:1}
 #intro .cap span{background:rgba(0,0,0,.55);padding:4px 10px;border-radius:8px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 #intro .skip{position:absolute;bottom:calc(24px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));left:0;right:0;text-align:center;color:rgba(255,255,255,.55);font-size:13px}
+
+/* Bigger text (Dec 2026): smallest labels at least ~13px, reading text ~15-16px; bigger again on computers */
+.ch-label,.rank-info>small:first-child,.stats small,.chip,.sticker small{font-size:.82rem}
+.crew h3,.how h3,.review h3,.ph h3,.stickers-panel h3,.prose h3,.rules h3,.starter-by,.thanks small{font-size:.86rem}
+.tabs button{font-size:.8rem}
+.age,.feed-note,.hint,.link-hint,.lvl-text small,.ph small,.rank-info #rank-next,.starter-label,button.night,.crew-tag small,code.uid{font-size:.92rem}
+.challenge #ch-text,.crew-row small,.feed li,.rules,.danger,.toast span,.cotw p,.crew-tag b{font-size:.98rem}
+@media (min-width:760px){html{font-size:18px}body{font-size:1rem}.wrap{max-width:760px}#intro{width:760px;margin-left:-380px}}
+
 </style>
 <style>.crew-tag{display:block;font-weight:700;color:var(--accent,inherit);text-transform:none;letter-spacing:0;margin-top:2px}</style>
 
