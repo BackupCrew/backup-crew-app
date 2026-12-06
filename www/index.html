@@ -1210,15 +1210,15 @@ dialog.words{border:0;border-radius:18px;padding:18px;width:min(420px,calc(100% 
     v.onplaying = () => st.classList.add("has-vid");
     v.onerror = () => st.classList.remove("has-vid");
     if (own){ v.removeAttribute("muted"); v.onended = () => st.classList.remove("talk"); } else { v.setAttribute("muted", ""); v.onended = null; } v.setAttribute("playsinline", ""); v.setAttribute("webkit-playsinline", "");
-    v.src = "crew/anim/" + key + ".mp4?v=6"; v.load();
+    v.src = "crew/anim/" + key + ".mp4?v=7"; v.load();
     if (own){
       st.classList.add("talk");
       if (!crewDlg.open) crewDlg.showModal();
-      try { const vp = v.play(); if (vp && vp.catch) vp.catch(() => { v.muted = true; v.play().catch(() => {}); const a = new Audio("crew/voice/" + key + ".mp3?v=3"); crewAudio = a; a.play().catch(() => {}); }); } catch {}
+      try { const vp = v.play(); if (vp && vp.catch) vp.catch(() => { v.muted = true; v.play().catch(() => {}); const a = new Audio("crew/voice/" + key + ".mp3?v=4"); crewAudio = a; a.play().catch(() => {}); }); } catch {}
       return;
     }
     try { const vp = v.play(); if (vp && vp.catch) vp.catch(() => {}); } catch {}
-    const a = new Audio("crew/voice/" + key + ".mp3?v=3"); crewAudio = a;
+    const a = new Audio("crew/voice/" + key + ".mp3?v=4"); crewAudio = a;
     a.onplaying = () => { if (crewAudio === a) st.classList.add("talk"); };
     a.onended = () => st.classList.remove("talk");
     a.onerror = () => st.classList.remove("talk");
