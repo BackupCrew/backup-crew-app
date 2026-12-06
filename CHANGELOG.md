@@ -6,7 +6,7 @@ Both the app and backupcrew.org have all of these.
 - "Watch the intro" button, or tap the crew banner, to replay it
 - Meet the crew: tap a crew member to see their animation and hear their voice (Rocky, Captain Sunny, Skye, Valor, Tank)
 - Crew member of the week: tap to see the same animation and voice
-- Home: "New here? Watch how it works" box and a How to use link
+- Home: "New here? Watch how it works" box and a How to use link (in the app, the guide opens inside the app)
 - Moderators: Keep post puts a reported mission back on the list
 - Unblock crew members from Home
 - Titles show on completed missions
