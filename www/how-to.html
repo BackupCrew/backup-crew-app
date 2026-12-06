@@ -45,7 +45,8 @@
   @keyframes press{0%{transform:scale(1)}40%{transform:scale(.82) translateY(3px)}100%{transform:scale(1)}}
   .wtext .stepn{color:#5A6482;font-weight:700;font-size:14px;letter-spacing:.04em;text-transform:uppercase}
   .wtext p.cap{font-size:20px;line-height:1.4;font-weight:700;margin:8px 0 18px;min-height:3.8em}
-  .ctrls{display:flex;gap:10px;flex-wrap:wrap}
+  .ctrls{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:10px}
+.ctrls #w-voice{grid-column:1/-1;justify-self:center}
   .ctrls button{font:inherit;font-weight:700;border:2px solid #18203A;background:#fff;color:#18203A;border-radius:999px;padding:8px 16px;cursor:pointer}
   .ctrls button.main{background:#2B5FF0;border-color:#2B5FF0;color:#fff}
   .dots{display:flex;gap:6px;margin-top:16px;flex-wrap:wrap}
