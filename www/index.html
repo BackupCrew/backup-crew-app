@@ -476,7 +476,6 @@ dialog.words{border:0;border-radius:18px;padding:18px;width:min(420px,calc(100% 
         <div class="ph"><h3>Crew sticker collection</h3><small id="sticker-count">0 of 5</small></div>
         <p class="hint">Show up for a mission at each level to unlock that crew member's sticker.</p>
         <div class="stickers" id="stickers"></div>
-        <button type="button" class="secondary small" id="share-rank" hidden>Share my rank</button>
       </div>
       <div class="panel challenge" id="challenge">
         <small class="ch-label">Backup challenge of the week</small>
@@ -1564,30 +1563,6 @@ dialog.words{border:0;border-radius:18px;padding:18px;width:min(420px,calc(100% 
     if (saved !== null) setNight(on); else { $("night").setAttribute("aria-pressed", on); $("night-label").textContent = on ? "Night ops: on" : "Night ops: off"; }
   })();
   $("night").onclick = () => setNight($("night").getAttribute("aria-pressed") !== "true");
-  // Share your rank (website only: needs a real download or share sheet)
-  if (window.kcAuth) $("share-rank").hidden = false;
-  $("share-rank").onclick = async () => {
-    const missions = Object.keys(mine()).length, idx = rankIndex(missions), rk = RANKS[idx - 1];
-    const cv = document.createElement("canvas"); cv.width = 1080; cv.height = 1080; const x = cv.getContext("2d");
-    x.fillStyle = "#F2F5FB"; x.fillRect(0, 0, 1080, 1080);
-    x.fillStyle = "#2B5FF0"; x.fillRect(0, 0, 1080, 18);
-    const load = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
-    const badge = await load("data:image/svg+xml;charset=utf-8," + encodeURIComponent(badgeSvg(idx, idx ? "#2B5FF0" : "#DCE2EF").replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="72" ')));
-    if (badge) x.drawImage(badge, 400, 120, 280, 315);
-    x.textAlign = "center"; x.fillStyle = "#18203A";
-    x.font = "800 92px system-ui, sans-serif"; x.fillText(rk ? rk.name : "Recruit in training", 540, 560);
-    x.font = "400 44px system-ui, sans-serif"; x.fillStyle = "#5A6482";
-    x.fillText(missions + (missions === 1 ? " mission" : " missions") + " · " + stickerLevels().size + " of 5 crew stickers", 540, 630);
-    const got = stickerLevels(), imgs = await Promise.all([1,2,3,4,5].map(lv => load(CREW[lv].img)));
-    imgs.forEach((im, k) => { const cx = 260 + k * 140, cy = 760; x.save(); x.beginPath(); x.arc(cx, cy, 56, 0, Math.PI * 2); x.clip(); if (im){ x.globalAlpha = got.has(k + 1) ? 1 : .25; x.drawImage(im, cx - 56, cy - 56, 112, 112); } x.restore(); });
-    x.fillStyle = "#18203A"; x.font = "800 56px system-ui, sans-serif"; x.fillText("Backup Crew", 540, 930);
-    x.fillStyle = "#5A6482"; x.font = "400 38px system-ui, sans-serif"; x.fillText("We've got your six.", 540, 985);
-    cv.toBlob(async blob => {
-      const file = new File([blob], "backup-crew-rank.png", {type: "image/png"});
-      try { if (navigator.canShare && navigator.canShare({files: [file]})){ await navigator.share({files: [file], title: "My Backup Crew rank"}); return; } } catch (e){ if (e && e.name === "AbortError") return; }
-      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "backup-crew-rank.png"; document.body.append(a); a.click(); a.remove();
-    }, "image/png");
-  };
   $("privacy-back").onclick = () => show("home", true);
   function setMode(m){
     mode = m;
