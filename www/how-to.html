@@ -48,6 +48,9 @@
   .ctrls{display:grid;grid-template-columns:repeat(3,auto);justify-content:center;gap:10px}
 .wtext{text-align:center;background:#F2F5FB;border:1px solid #DDE3F0;border-radius:18px;padding:20px 18px}.wtext .dots{margin:14px 0 18px}.dots{justify-content:center}
 .ctrls #w-voice{grid-column:1/-1;justify-self:center}
+.ctrls button{white-space:nowrap}
+@media (max-width:600px){.ctrls{gap:8px}.ctrls button{padding:8px 13px;font-size:15px}.wtext{padding:16px 10px}}
+@media (max-width:380px){.ctrls{gap:6px}.ctrls button{padding:7px 10px;font-size:14px}.watch{padding:14px}}
   .ctrls button{font:inherit;font-weight:700;border:2px solid #18203A;background:#fff;color:#18203A;border-radius:999px;padding:8px 16px;cursor:pointer}
   .ctrls button.main{background:#2B5FF0;border-color:#2B5FF0;color:#fff}
   .dots{display:flex;gap:6px;margin-top:16px;flex-wrap:wrap}
