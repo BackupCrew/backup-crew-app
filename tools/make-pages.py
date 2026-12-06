@@ -5,20 +5,17 @@ import sys, os, re, shutil
 site = sys.argv[1] if len(sys.argv) > 1 else "../backupcrew-website"
 
 def common(s):
-    s = s.replace('<meta name="viewport" content="width=device-width,initial-scale=1">',
-                  '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">')
-    s = s.replace('<a href="/"><img src="icon-192.png" alt="">&#8592; Home</a>',
-                  '<a href="index.html"><img src="icon-192.png" alt="">&#8592; Back to the app</a>')
-    s = s.replace('.homebar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:10px;padding:10px ',
-                  '.homebar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:10px;padding-top:calc(10px + var(--safe-area-inset-top,env(safe-area-inset-top,0px)));padding-bottom:10px;padding-inline:')
-    s = re.sub(r'(main\{max-width:\d+px;margin:0 auto;padding:32px 20px )64px\}',
-               r'\1calc(64px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)))}', s)
+    # these pages open inside the app (in the "page" view, under the app's own tab bar),
+    # so they have no Home/Back bar of their own
+    s = re.sub(r'<style>\.homebar\{.*?</style>\s*', '', s, flags=re.S)
+    s = re.sub(r'<nav class="homebar".*?</nav>\s*', '', s, flags=re.S)
+    s = re.sub(r'(main\{max-width:\d+px;margin:0 auto;padding:)32px 20px 64px\}', r'\g<1>4px 4px 24px}', s)
     # links between the bundled pages stay inside the app
     for page in ("privacy.html", "child-safety.html", "how-to.html"):
         s = s.replace('href="https://backupcrew.org/%s"' % page, 'href="%s"' % page)
     s = s.replace('<a href="https://backupcrew.org">backupcrew.org</a>', 'backupcrew.org')
     s = s.replace('<a href="https://elevenlabs.io" rel="noopener">ElevenLabs</a>', 'ElevenLabs')
-    assert 'href="https://backupcrew.org' not in s and 'href="/"' not in s, "website link left"
+    assert 'href="https://backupcrew.org' not in s and 'href="/"' not in s and 'homebar' not in s, "website link or bar left"
     return s
 
 # How to use (without "Get the app")

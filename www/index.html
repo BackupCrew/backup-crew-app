@@ -362,6 +362,7 @@ canvas.confetti{position:fixed;inset:0;pointer-events:none;z-index:30}
 dialog.words{border:0;border-radius:18px;padding:18px;width:min(420px,calc(100% - 32px));background:var(--surface);color:var(--ink);box-shadow:0 20px 60px rgba(10,16,40,.4)}dialog.words::backdrop{background:rgba(10,16,40,.55)}dialog.words h3{margin:0 0 12px;font-size:1rem}dialog.words .words-close{margin-top:12px;width:100%}
 .link-hint{margin:-4px 0 0;font-size:.82rem;color:var(--muted)}
 .blocked-list{display:grid;gap:8px}.blocked-row{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:700}
+.page-frame{display:block;width:100%;height:70vh;border:0;margin-top:8px;background:transparent}.sr-page{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .howto-link{display:flex;align-items:center;gap:14px;text-decoration:none;color:inherit}.howto-link b{display:block;font-size:1.05rem}.howto-link small{display:block;color:var(--muted)}.howto-ic{flex:none;width:44px;height:44px;border-radius:50%;background:var(--accent,#2B5FF0);color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;padding-left:3px}.howto-go{margin-left:auto;font-size:22px;color:var(--accent,#2B5FF0)}
 
 #intro{position:fixed;inset:0;z-index:9999;background:radial-gradient(120% 80% at 50% 40%,#24305C 0%,#111833 70%);display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;transition:opacity .5s ease}
@@ -470,7 +471,7 @@ dialog.words{border:0;border-radius:18px;padding:18px;width:min(420px,calc(100% 
           <li><strong>Show up.</strong> Leave a supportive comment on the post, then tap "I commented on the post."</li>
         </ol>
       </div>
-      <a class="panel howto-link" href="how-to.html#watch">
+      <a class="panel howto-link" href="how-to.html#watch" id="go-watch">
         <span class="howto-ic" aria-hidden="true">&#9654;</span>
         <span><b>New here? Watch how it works</b><small>A quick step-by-step guide with Captain Sunny</small></span>
         <span class="howto-go" aria-hidden="true">&#8594;</span>
@@ -492,7 +493,7 @@ dialog.words{border:0;border-radius:18px;padding:18px;width:min(420px,calc(100% 
         <div id="blocked-list" class="blocked-list"></div>
       </div>
       <div class="links">
-        <a class="linkbtn" href="how-to.html">How to use</a>
+        <button type="button" class="linkbtn" id="go-howto">How to use</button>
         <button type="button" class="linkbtn" id="go-tips">Backup tips</button>
         <button type="button" class="linkbtn" id="go-privacy">Privacy &amp; safety</button>
         <button type="button" class="linkbtn" id="go-new">What's new in 2.0</button>
@@ -628,6 +629,12 @@ dialog.words{border:0;border-radius:18px;padding:18px;width:min(420px,calc(100% 
       </article>
     </section>
 
+    <section class="view" id="v-page" hidden>
+      <button type="button" class="linkbtn back" id="page-back">&larr; Back to Home</button>
+      <h2 id="page-title" tabindex="-1" class="sr-page">Guide</h2>
+      <iframe id="page-frame" class="page-frame" title="Guide"></iframe>
+    </section>
+
     <section class="view" id="v-tips" hidden>
       <button type="button" class="linkbtn back" id="tips-back">&larr; Back to Home</button>
       <article class="panel tips">
@@ -674,7 +681,7 @@ dialog.words{border:0;border-radius:18px;padding:18px;width:min(420px,calc(100% 
           <li>If someone talks about hurting themselves, call or text 988, the Suicide &amp; Crisis Lifeline.</li>
         </ul>
         <h3>Full privacy policy</h3>
-        <p>Read the full policy, including how to ask for your data to be deleted: <a href="privacy.html">Privacy policy</a>. Questions: backupcrew4u@gmail.com</p>
+        <p>Read the full policy, including how to ask for your data to be deleted: <a href="privacy.html" id="go-policy">Privacy policy</a>. Questions: backupcrew4u@gmail.com</p>
       </article>
     </section>
   <div class="toast" id="toast" role="status" aria-live="polite" hidden>
@@ -1340,10 +1347,11 @@ dialog.words{border:0;border-radius:18px;padding:18px;width:min(420px,calc(100% 
   }
 
 
-  const VIEWS = {home:"v-home", backup:"v-backup", missions:"v-missions", privacy:"v-privacy", tips:"v-tips", new:"v-new"};
-  const HEADS = {home:"home-title", backup:"backup-title", missions:"feed-title", privacy:"privacy-title", tips:"tips-title", new:"new-title"};
+  const VIEWS = {home:"v-home", backup:"v-backup", missions:"v-missions", privacy:"v-privacy", tips:"v-tips", new:"v-new", page:"v-page"};
+  const HEADS = {home:"home-title", backup:"backup-title", missions:"feed-title", privacy:"privacy-title", tips:"tips-title", new:"new-title", page:"page-title"};
   function show(name, focus){
     if (!VIEWS[name]) name = "home";
+    if (name !== "page"){ const pf = $("page-frame"); if (pf && pf.getAttribute("src") && pf.getAttribute("src") !== "about:blank"){ pf.onload = null; pf.src = "about:blank"; } }  // stops the guide's voice
     for (const [k,id] of Object.entries(VIEWS)) $(id).hidden = k !== name;
     document.querySelectorAll(".tabs button").forEach(b => b.dataset.go === name ? b.setAttribute("aria-current","page") : b.removeAttribute("aria-current"));
     if (name !== "missions") feedMsg("");
@@ -1358,6 +1366,29 @@ dialog.words{border:0;border-radius:18px;padding:18px;width:min(420px,calc(100% 
   $("tips-back").onclick = () => show("home", true);
   $("go-new").onclick = () => show("new", true);
   $("new-back").onclick = () => show("home", true);
+  // Guide pages (How to use, Privacy policy, Child safety) open inside the app, under the tab bar
+  function openPage(url, anchor, title){
+    const f = $("page-frame");
+    $("page-title").textContent = title || "Guide"; f.title = title || "Guide";
+    f.onload = () => {
+      let d; try { d = f.contentDocument; } catch { return; }
+      if (!d || !d.body) return;
+      const size = () => { f.style.height = Math.ceil(d.body.getBoundingClientRect().height + 8) + "px"; };
+      size(); try { new ResizeObserver(size).observe(d.body); } catch {}
+      d.querySelectorAll("img").forEach(im => im.addEventListener("load", size));
+      const goTo = id => { const el = id && d.getElementById(id); if (!el) return;
+        window.scrollTo({top: f.getBoundingClientRect().top + window.scrollY + el.getBoundingClientRect().top - 12}); };
+      d.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener("click", e => { e.preventDefault(); goTo(a.getAttribute("href").slice(1)); }));
+      window.scrollTo(0, 0);
+      if (anchor){ const id = anchor; anchor = null; setTimeout(() => goTo(id), 60); }
+    };
+    f.src = url;
+    show("page", true);
+  }
+  $("page-back").onclick = () => show("home", true);
+  $("go-howto").onclick = () => openPage("how-to.html", null, "How to use");
+  $("go-watch").onclick = e => { e.preventDefault(); openPage("how-to.html", "watch", "How to use"); };
+  if ($("go-policy")) $("go-policy").onclick = e => { e.preventDefault(); openPage("privacy.html", null, "Privacy policy"); };
   // Mission alerts (phone app only). Nothing is sent until the person turns them on.
   (function(){
     const C = window.Capacitor;
