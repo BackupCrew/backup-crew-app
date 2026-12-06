@@ -1214,11 +1214,11 @@ dialog.words{border:0;border-radius:18px;padding:18px;width:min(420px,calc(100% 
     if (own){
       st.classList.add("talk");
       if (!crewDlg.open) crewDlg.showModal();
-      try { const vp = v.play(); if (vp && vp.catch) vp.catch(() => { v.muted = true; v.play().catch(() => {}); const a = new Audio("crew/voice/" + key + ".mp3?v=2"); crewAudio = a; a.play().catch(() => {}); }); } catch {}
+      try { const vp = v.play(); if (vp && vp.catch) vp.catch(() => { v.muted = true; v.play().catch(() => {}); const a = new Audio("crew/voice/" + key + ".mp3?v=3"); crewAudio = a; a.play().catch(() => {}); }); } catch {}
       return;
     }
     try { const vp = v.play(); if (vp && vp.catch) vp.catch(() => {}); } catch {}
-    const a = new Audio("crew/voice/" + key + ".mp3?v=2"); crewAudio = a;
+    const a = new Audio("crew/voice/" + key + ".mp3?v=3"); crewAudio = a;
     a.onplaying = () => { if (crewAudio === a) st.classList.add("talk"); };
     a.onended = () => st.classList.remove("talk");
     a.onerror = () => st.classList.remove("talk");
