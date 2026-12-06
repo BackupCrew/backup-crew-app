@@ -400,7 +400,16 @@ dialog.words{border:0;border-radius:18px;padding:18px;width:min(420px,calc(100% 
 .tabs button{font-size:.8rem}
 .age,.feed-note,.hint,.link-hint,.lvl-text small,.ph small,.rank-info #rank-next,.starter-label,button.night,.crew-tag small,code.uid{font-size:.92rem}
 .challenge #ch-text,.crew-row small,.feed li,.rules,.danger,.toast span,.cotw p,.crew-tag b{font-size:.98rem}
-@media (min-width:760px){html{font-size:18px}body{font-size:1rem}.wrap{max-width:760px}#intro{width:760px;margin-left:-380px}}
+@media (min-width:760px){html{font-size:18px}body{font-size:1rem}.wrap{max-width:760px}}
+/* Bigger intro on computers: the video grows with the window */
+@media (min-width:760px){
+  #intro{--iv:min(84vw, 1000px, calc((100vh - 400px) * 2.33));width:calc(var(--iv) + 80px);margin-left:calc((var(--iv) + 80px) / -2)}
+  #intro .vid{width:var(--iv);margin-left:calc(var(--iv) / -2);top:40%}
+  #intro.v .ttl{top:calc(40% + var(--iv) * 0.215 + 16px)}
+  #intro .cap{top:calc(40% - var(--iv) * 0.215 - 14px);width:calc(var(--iv) - 40px);font-size:22px}
+  #intro.v .go{bottom:auto;top:calc(40% + var(--iv) * 0.215 + 130px)}
+  #intro .ttl b{font-size:36px}#intro .ttl span{font-size:22px}
+}
 
 </style>
 <style>.crew-tag{display:block;font-weight:700;color:var(--accent,inherit);text-transform:none;letter-spacing:0;margin-top:2px}</style>
