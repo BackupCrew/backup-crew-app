@@ -331,6 +331,8 @@ button.night[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-c
 .panel.cotw{grid-template-columns:72px minmax(0,1fr);align-items:start;gap:14px}
 .cotw img{width:72px;height:72px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 3px var(--marker)}
 .cotw img,.cotw #cotw-name{cursor:pointer}
+.cotw-pic{position:relative;width:72px;height:72px}
+.cotw-pic::after{content:"\1F50A";position:absolute;right:-4px;bottom:-4px;width:24px;height:24px;border-radius:50%;background:var(--surface);border:1px solid var(--line);font-size:12px;line-height:22px;text-align:center;pointer-events:none}
 .cotw div{display:grid;gap:4px;min-width:0}
 .cotw b{font-family:var(--display);font-size:1.05rem;font-weight:800}
 .cotw p{margin:0;font-size:.9rem;color:var(--muted)}
@@ -441,7 +443,7 @@ dialog.words{border:0;border-radius:18px;padding:18px;width:min(420px,calc(100% 
         <small id="ch-text">3 more people to earn this week's Backup Hero badge.</small>
       </div>
       <div class="panel cotw">
-        <img id="cotw-img" alt="">
+        <span class="cotw-pic"><img id="cotw-img" alt=""></span>
         <div>
           <small class="ch-label">Crew member of the week</small>
           <b id="cotw-name"></b>
