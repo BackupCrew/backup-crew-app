@@ -1182,7 +1182,7 @@ dialog.words{border:0;border-radius:18px;padding:18px;width:min(420px,calc(100% 
   };
   const CREW_KEY = {1:"rocky", 2:"sunny", 3:"skye", 4:"valor", 5:"tank"};
   // Crew pop-up: plays crew/anim/<name>.mp4 if it exists (otherwise the picture bounces), with the voice clip
-  const CREW_VID_SOUND = {skye:true};   // these animations already have the voice in them
+  const CREW_VID_SOUND = {};   // these animations already have the voice in them
   let crewAudio = null, crewDlg = null;
   function crewStop(){
     if (crewAudio){ try { crewAudio.pause(); } catch {} crewAudio = null; }
@@ -1210,7 +1210,7 @@ dialog.words{border:0;border-radius:18px;padding:18px;width:min(420px,calc(100% 
     v.onplaying = () => st.classList.add("has-vid");
     v.onerror = () => st.classList.remove("has-vid");
     if (own){ v.removeAttribute("muted"); v.onended = () => st.classList.remove("talk"); } else { v.setAttribute("muted", ""); v.onended = null; } v.setAttribute("playsinline", ""); v.setAttribute("webkit-playsinline", "");
-    v.src = "crew/anim/" + key + ".mp4?v=5"; v.load();
+    v.src = "crew/anim/" + key + ".mp4?v=6"; v.load();
     if (own){
       st.classList.add("talk");
       if (!crewDlg.open) crewDlg.showModal();
