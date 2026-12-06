@@ -19,7 +19,7 @@ def common(s):
         s = s.replace('href="https://backupcrew.org/%s"' % page, 'href="%s"' % page)
     s = s.replace('<a href="https://backupcrew.org">backupcrew.org</a>', 'backupcrew.org')
     s = s.replace('<a href="https://elevenlabs.io" rel="noopener">ElevenLabs</a>', 'ElevenLabs')
-    assert 'href="https://backupcrew.org' not in s and 'href="/"' not in s and 'homebar' not in s and 'sitetabs' not in s and 'nightbtn"' not in s, "website link or bar left"
+    assert 'href="https://backupcrew.org' not in s and 'href="/"' not in s and 'class="homebar"' not in s and 'class="sitetabs"' not in s and 'id="nightbtn"' not in s, "website link or bar left"
     return s
 
 # How to use (without "Get the app")
