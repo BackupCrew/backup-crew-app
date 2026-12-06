@@ -46,7 +46,7 @@
   .wtext .stepn{color:#5A6482;font-weight:700;font-size:14px;letter-spacing:.04em;text-transform:uppercase}
   .wtext p.cap{font-size:20px;line-height:1.4;font-weight:700;margin:8px 0 18px;min-height:3.8em}
   .ctrls{display:grid;grid-template-columns:repeat(3,auto);justify-content:center;gap:10px}
-.wtext{text-align:center}.dots{justify-content:center}
+.wtext{text-align:center}.wtext .dots{margin:14px 0 18px}.dots{justify-content:center}
 .ctrls #w-voice{grid-column:1/-1;justify-self:center}
   .ctrls button{font:inherit;font-weight:700;border:2px solid #18203A;background:#fff;color:#18203A;border-radius:999px;padding:8px 16px;cursor:pointer}
   .ctrls button.main{background:#2B5FF0;border-color:#2B5FF0;color:#fff}
@@ -87,8 +87,6 @@ html[data-theme="dark"] .nightbtn{background:#EAEEFA;color:#0F1426;border-color:
 <div class="watch" aria-roledescription="carousel" aria-label="How to use Backup Crew, step by step">
   <div class="phone"><div class="screen" id="w-screen"></div><div class="ovl"><div class="tap" id="w-tap"></div><div class="finger" id="w-finger"><svg viewBox="0 0 64 80" aria-hidden="true"><path d="M20 6c0-3.3 2.7-6 6-6s6 2.7 6 6v26l3-1.2c3-1.2 6.3.3 7.4 3.2l.3.8 2.3-.9c3-1.2 6.3.3 7.4 3.2l.4 1 1.3-.5c3-1.2 6.3.3 7.4 3.2 1.4 3.7 1.7 7.8.9 11.7L60 68c-1.6 7-7.8 12-15 12H31c-4.6 0-8.9-2.2-11.6-5.9L4.3 53.3c-2-2.7-1.4-6.5 1.3-8.5 2.6-1.9 6.2-1.4 8.2 1L20 53V6z" fill="#FFD9B8" stroke="#18203A" stroke-width="3" stroke-linejoin="round"/></svg></div></div></div>
   <div class="wtext">
-    <div class="stepn" id="w-n">Step 1 of 13</div>
-    <p class="cap" id="w-cap" aria-live="polite"></p>
     <div class="ctrls">
       <button type="button" id="w-prev" aria-label="Previous step">&#8592; Back</button>
       <button type="button" class="main" id="w-play">Pause</button>
@@ -96,6 +94,8 @@ html[data-theme="dark"] .nightbtn{background:#EAEEFA;color:#0F1426;border-color:
       <button type="button" id="w-voice" aria-pressed="false">&#128266; Turn voice on</button>
     </div>
     <div class="dots" id="w-dots"></div>
+    <div class="stepn" id="w-n">Step 1 of 13</div>
+    <p class="cap" id="w-cap" aria-live="polite"></p>
   </div>
 </div>
 <p class="wnote">The finger shows where to tap. Tap Turn voice on to hear each step out loud. Voice by ElevenLabs. Example missions shown; Mission alerts is in the phone apps.</p>
