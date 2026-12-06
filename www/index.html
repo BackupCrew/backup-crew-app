@@ -330,6 +330,7 @@ button.night[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-c
 .stickers-panel .small{justify-self:start}
 .panel.cotw{grid-template-columns:72px minmax(0,1fr);align-items:start;gap:14px}
 .cotw img{width:72px;height:72px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 3px var(--marker)}
+.cotw img,.cotw #cotw-name{cursor:pointer}
 .cotw div{display:grid;gap:4px;min-width:0}
 .cotw b{font-family:var(--display);font-size:1.05rem;font-weight:800}
 .cotw p{margin:0;font-size:.9rem;color:var(--muted)}
@@ -831,6 +832,8 @@ dialog.words{border:0;border-radius:18px;padding:18px;width:min(420px,calc(100% 
     $("cotw-img").src = cm.img; $("cotw-img").alt = cm.name + ", " + cm.who;
     $("cotw-name").textContent = cm.name + ", " + cm.who;
     $("cotw-fact").textContent = WEEKLY[cw].fact; $("cotw-tip").textContent = WEEKLY[cw].tip;
+    { const ci = $("cotw-img"); ci.onclick = () => crewSpeak(cw); ci.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); crewSpeak(cw); } };
+      ci.tabIndex = 0; ci.setAttribute("role", "button"); ci.title = "Hear from " + cm.name; $("cotw-name").onclick = () => crewSpeak(cw); }
     // live activity feed (anonymous)
     const events = [];
     for (const [uid, m] of cheers) for (const nid in (m || {})){
