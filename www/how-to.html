@@ -174,7 +174,8 @@
       cap = document.getElementById("w-cap"), num = document.getElementById("w-n"), play = document.getElementById("w-play"),
       dots = document.getElementById("w-dots"), vbtn = document.getElementById("w-voice");
   var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var voiceOn = false, audio = new Audio(); audio.preload = "auto";
+  var AUTOSTART = false;   // the app's copy sets this to false: it waits for Play, then plays with the voice on
+  var voiceOn = false, voiceTouched = false, audio = new Audio(); audio.preload = "auto";
   var imgs = F.map(function(f, k){ var im = document.createElement("img"); im.alt = f.c; im.decoding = "async"; if (k < 2) im.src = f.i; scr.append(im); return im; });
   var subImgs = {};
   F.forEach(function(f, k){ if (f.s) subImgs[k] = f.s.map(function(x, n){ if (n === 0) return imgs[k]; var im = document.createElement("img"); im.alt = f.c; im.decoding = "async"; scr.append(im); return im; }); });
@@ -189,7 +190,7 @@
     });
   }
   F.forEach(function(f, k){ var d = document.createElement("button"); d.type = "button"; d.setAttribute("aria-label", "Step " + (k+1)); d.onclick = function(){ setPlay(false); go(k); }; dots.append(d); });
-  var cur = -1, timers = [], playing = !reduce, token = 0;
+  var cur = -1, timers = [], playing = !reduce && AUTOSTART, token = 0;
   function later(fn, ms){ timers.push(setTimeout(fn, ms)); }
   function clearAll(){ timers.forEach(clearTimeout); timers = []; audio.onended = null; audio.pause(); }
   function load(k){ if (F[k] && !imgs[k].src) imgs[k].src = F[k].i; if (F[k] && F[k].s) F[k].s.forEach(function(x, n){ var im = subImgs[k][n]; if (!im.src) im.src = x.i; }); }
@@ -217,14 +218,15 @@
     }
   }
   function setPlay(p){ playing = p; play.textContent = p ? "Pause" : "Play"; if (p) go(cur + 1 > F.length - 1 && cur === F.length - 1 ? 0 : cur); else clearAll(); }
-  play.onclick = function(){ setPlay(!playing); };
+  function setVoice(on){ voiceOn = on; vbtn.setAttribute("aria-pressed", on); vbtn.innerHTML = on ? "&#128263; Turn voice off" : "&#128266; Turn voice on"; }
+  play.onclick = function(){ if (!playing && !AUTOSTART && !voiceTouched && !voiceOn) setVoice(true); setPlay(!playing); };
   document.getElementById("w-next").onclick = function(){ playing = false; play.textContent = "Play"; go(cur + 1); };
   document.getElementById("w-prev").onclick = function(){ playing = false; play.textContent = "Play"; go(cur - 1); };
   vbtn.onclick = function(){
-    voiceOn = !voiceOn; vbtn.setAttribute("aria-pressed", voiceOn); vbtn.innerHTML = voiceOn ? "&#128263; Turn voice off" : "&#128266; Turn voice on";
+    voiceTouched = true; setVoice(!voiceOn);
     playing = true; play.textContent = "Pause"; go(voiceOn ? 0 : cur);
   };
-  if (reduce) play.textContent = "Play";
+  if (!playing) play.textContent = "Play";
   go(0);
 })();
 </script>

@@ -22,6 +22,8 @@ def common(s):
 s = open(os.path.join(site, "how-to.html"), encoding="utf-8").read()
 i = s.index('<h2 id="get">'); j = s.index('<h2 id="call">', i); s = s[:i] + s[j:]
 s = s.replace(' <a href="#get">Get the app</a>', '')
+s = s.replace('var AUTOSTART = true;', 'var AUTOSTART = false;')   # in the app: wait for Play, then voice on
+assert 'var AUTOSTART = false;' in s
 s = common(s)
 open("www/how-to.html", "w", encoding="utf-8").write(s)
 used = sorted(set(re.findall(r'howto/[A-Za-z0-9/_-]+\.(?:jpg|webp|mp3|png)', s)))
