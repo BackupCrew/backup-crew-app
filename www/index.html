@@ -260,7 +260,7 @@ dialog.crew-pop[open]{animation:popIn .35s cubic-bezier(.2,1.4,.4,1)}
 @keyframes popIn{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
 dialog.crew-pop::backdrop{background:rgba(10,16,40,.6)}
 .crew-pop .x{position:absolute;right:10px;top:8px;border:0;background:none;font-size:28px;line-height:1;color:var(--muted);cursor:pointer;padding:4px 8px}
-.crew-pop .stage{width:220px;height:220px;margin:8px auto 10px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 5px #FFD43B,0 10px 30px rgba(0,0,0,.3)}
+.crew-pop .stage{width:240px;height:240px;margin:8px auto 10px;border-radius:16px;overflow:hidden;box-shadow:0 0 0 5px #FFD43B,0 10px 30px rgba(0,0,0,.3)}
 .crew-pop .stage img,.crew-pop .stage video{width:100%;height:100%;object-fit:cover;display:block}
 .crew-pop .stage video{display:none}
 .crew-pop .stage.has-vid video{display:block}.crew-pop .stage.has-vid img{display:none}
@@ -1204,15 +1204,15 @@ dialog.words{border:0;border-radius:18px;padding:18px;width:min(420px,calc(100% 
     crewDlg.querySelector(".ln").textContent = "\u201C" + CREW_SAYS[lv] + "\u201D";
     crewDlg.querySelector(".again").onclick = () => crewSpeak(lv);
     st.classList.remove("has-vid", "talk");
-    v.loop = true; v.muted = true;
+    v.loop = false; v.muted = true;
     v.onplaying = () => st.classList.add("has-vid");
     v.onerror = () => st.classList.remove("has-vid");
     v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.setAttribute("webkit-playsinline", "");
-    v.src = "crew/anim/" + key + ".mp4?v=2"; v.load();
+    v.src = "crew/anim/" + key + ".mp4?v=3"; v.load();
     try { const vp = v.play(); if (vp && vp.catch) vp.catch(() => {}); } catch {}
     const a = new Audio("crew/voice/" + key + ".mp3?v=2"); crewAudio = a;
     a.onplaying = () => { if (crewAudio === a) st.classList.add("talk"); };
-    a.onended = () => { st.classList.remove("talk"); v.loop = false; };
+    a.onended = () => st.classList.remove("talk");
     a.onerror = () => st.classList.remove("talk");
     if (!crewDlg.open) crewDlg.showModal();
     try { const pr = a.play(); if (pr && pr.catch) pr.catch(() => st.classList.remove("talk")); } catch {}
