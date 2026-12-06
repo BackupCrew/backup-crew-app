@@ -24,10 +24,6 @@
   .num{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:#2B5FF0;color:#fff;font-weight:700;font-size:15px;margin-right:8px}
   .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
   .btn{display:inline-block;background:#2B5FF0;color:#fff;text-decoration:none;font-weight:700;padding:10px 16px;border-radius:999px;margin:6px 0}
-  .levels td{padding:6px 10px;vertical-align:top;border-top:1px solid #E6EAF3}
-  .levels{border-collapse:collapse;width:100%}
-  .levels td:first-child{white-space:nowrap;font-weight:700}
-  @media (max-width:600px){.levels,.levels tbody,.levels tr,.levels td{display:block}.levels td:first-child{padding-bottom:0}.levels td+td{border-top:0;padding-top:2px}}
   .warn{background:#FDECEC;border-radius:14px;padding:14px 18px;margin:14px 0}
   .toc a{margin-right:14px;white-space:nowrap}
   footer{margin-top:48px;color:#5A6482;font-size:14px}
@@ -58,6 +54,7 @@
   .wnote{color:#5A6482;font-size:14px;margin:0 0 4px}
   @media (max-width:600px){.watch{grid-template-columns:1fr;justify-items:center;text-align:center}.ctrls,.dots{justify-content:center}.phone{width:240px}}
   @media (prefers-reduced-motion:reduce){.screen img{transition:none}.tap.go{animation:none;opacity:1}.finger{transition:none}.finger.press{animation:none}}
+  .levels{display:grid;gap:0}.lv{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:center;padding:10px 0;border-top:1px solid #E6EAF3}.lv:first-child{border-top:0}.lv img{width:52px;height:52px;border-radius:50%;object-fit:cover}.lv b{display:block}.lv span{display:block;color:#3B4563}
 </style>
 </head>
 <body>
@@ -131,13 +128,13 @@
 
 <h2 id="levels">Levels</h2>
 <div class="box">
-<table class="levels">
-  <tr><td>Level 1 · Rocky</td><td>Morale boost. No bullying needed. Someone could just use some encouragement.</td></tr>
-  <tr><td>Level 2 · Captain Sunny</td><td>It's piling up. Lots of people are joining in with mean comments.</td></tr>
-  <tr><td>Level 3 · Skye</td><td>It's spreading. The post is being reposted, stitched or shared to make fun of them.</td></tr>
-  <tr><td>Level 4 · Valor</td><td>It's personal. Someone is attacking how they look, who they are or a disability, or going after the same person again and again.</td></tr>
-  <tr><td>Level 5 · Tank</td><td>It's dangerous. Someone is making threats, telling them to hurt themselves, or sharing their private info.</td></tr>
-</table>
+<div class="levels">
+  <div class="lv"><img src="howto/crew-rocky.jpg" alt="Rocky"><div><b>Level 1 · Rocky</b><span>Morale boost. No bullying needed. Someone could just use some encouragement.</span></div></div>
+  <div class="lv"><img src="howto/crew-sunny.jpg" alt="Captain Sunny"><div><b>Level 2 · Captain Sunny</b><span>It's piling up. Lots of people are joining in with mean comments.</span></div></div>
+  <div class="lv"><img src="howto/crew-skye.jpg" alt="Skye"><div><b>Level 3 · Skye</b><span>It's spreading. The post is being reposted, stitched or shared to make fun of them.</span></div></div>
+  <div class="lv"><img src="howto/crew-valor.jpg" alt="Valor"><div><b>Level 4 · Valor</b><span>It's personal. Someone is attacking how they look, who they are or a disability, or going after the same person again and again.</span></div></div>
+  <div class="lv"><img src="howto/crew-tank.jpg" alt="Tank"><div><b>Level 5 · Tank</b><span>It's dangerous. Someone is making threats, telling them to hurt themselves, or sharing their private info.</span></div></div>
+</div>
 </div>
 <div class="warn"><strong>Level 5 needs more than supportive comments.</strong> Report it to the app it's on and tell a trusted adult. If someone may be in danger, call 911. If they talk about hurting themselves, call or text 988.</div>
 
