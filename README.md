@@ -1,6 +1,6 @@
 # Backup Crew
 
-Backup Crew is an anti-bullying web app for students. When someone sees a post where a person is being bullied, they nominate it to the crew. Crew members then go to the original post and leave kind, supportive comments, so the person being targeted sees support instead of only cruelty.
+Backup Crew is an anti-bullying web app for students. When someone sees a post where a person is being bullied, they nominate it to the crew. Crew members then go to the original post and leave supportive comments, so the person being targeted sees support instead of only cruelty.
 
 **Live app:** https://backupcrew.org/
 
@@ -19,19 +19,19 @@ That question became Backup Crew. I had never built anything like it, and I didn
 ## How it works
 1. A student spots a post where someone is being bullied.
 2. They nominate the post to Backup Crew.
-3. Crew members leave kind and inspirational comments on the original post (without mentioning Backup Crew).
+3. Crew members leave supportive and inspirational comments on the original post (without mentioning Backup Crew).
 4. The person being bullied sees support instead of only cruelty.
 
 ## Features
 
 - **Nominate a post:** Spot a post where someone is being bullied and send it to the crew.
-- **Missions:** Crew members answer nominated posts with kind comments on the original post.
+- **Missions:** Crew members answer nominated posts with supportive comments on the original post.
 - **Ranks:** Every mission moves you up, starting with your first mission as a Recruit.
 - **Crew sticker collection:** Unlock a crew member's sticker for each rank level you reach (5 in all).
 - **Weekly backup challenge:** Back up 3 people in one week to earn a Backup Hero badge.
 - **Crew member of the week:** A different crew member is featured each week.
 - **Backup tips:** Advice from each crew member on how to leave comments that actually help.
-- **Live stats:** See how many kind comments have been left, missions completed, and crew members.
+- **Live stats:** See how many supportive comments have been left, missions completed, and crew members.
 - **Share my rank:** Share your rank once you've completed missions.
 - **Privacy policy and child safety standards:** Linked right in the app.
 
@@ -53,7 +53,7 @@ That question became Backup Crew. I had never built anything like it, and I didn
 
 ## Safety and privacy
 
-- Crew members leave only kind comments. They never argue with or reply to the people doing the bullying.
+- Crew members leave only supportive comments. They never argue with or reply to the people doing the bullying.
 - Crew members don't mention Backup Crew in their comments, so the support feels personal and the person being targeted isn't singled out.
 - Crew members are encouraged to also report bullying comments to the platform.
 - Backup Crew has a privacy policy and child safety standards, linked in the app.

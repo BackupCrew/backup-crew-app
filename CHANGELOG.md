@@ -1,13 +1,13 @@
 # Changelog
 
 ## November 16, 2026
-- Renamed "Kindness" features to "Backup" (Backup tips, Backup Hero badges, weekly backup challenge)
+- Renamed features to "Backup" (Backup tips, Backup Hero badges, weekly backup challenge)
 - New starting rank text: "Ready for first mission"
 - New app icon featuring the Backup Crew dog
 - Made the code open source with a README and MIT license
 
 ## November 2026: Version 2.0
-- Renamed the app from Kindness Crew to Backup Crew
+- Renamed the app to Backup Crew
 - Added a rule that crew members don't mention Backup Crew in their comments
 - Added a title box to the Call in backup form
 - Linked the full privacy policy and child safety standards in the app

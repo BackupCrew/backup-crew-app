@@ -398,7 +398,7 @@ dialog.words{border:0;border-radius:18px;padding:18px;width:min(420px,calc(100% 
   <header>
     <div class="intro">
     <h1 id="home-title" tabindex="-1">Backup Crew. <mark>We've got your six.</mark></h1>
-    <p>Someone getting bullied in the comments? Call in backup. The crew heads to the post, leaves something kind there, then comes back and taps "I commented on the post" so everyone knows which posts still need backup.</p>
+    <p>Someone getting bullied in the comments? Call in backup. The crew heads to the post, leaves a supportive comment there, then comes back and taps "I commented on the post" so everyone knows which posts still need backup.</p>
     <div class="cta">
       <button type="button" class="primary" id="go-backup">Call in backup</button>
       <button type="button" class="secondary" id="go-missions">Active missions</button>
@@ -406,7 +406,7 @@ dialog.words{border:0;border-radius:18px;padding:18px;width:min(420px,calc(100% 
     </div>
   </header>
       <div class="stats" id="stats" aria-label="Crew impact">
-        <div><b id="st-comments">0</b><small>kind comments left</small></div>
+        <div><b id="st-comments">0</b><small>supportive comments left</small></div>
         <div><b id="st-done">0</b><small>missions completed</small></div>
         <div><b id="st-crew">0</b><small>crew members</small></div>
       </div>
@@ -460,7 +460,7 @@ dialog.words{border:0;border-radius:18px;padding:18px;width:min(420px,calc(100% 
         <ol class="steps">
           <li><strong>Spot it.</strong> You see someone getting bullied in the comments.</li>
           <li><strong>Call in backup.</strong> Share the link. A moderator checks it before it goes live.</li>
-          <li><strong>Show up.</strong> Leave a kind comment on the post, then tap "I commented on the post."</li>
+          <li><strong>Show up.</strong> Leave a supportive comment on the post, then tap "I commented on the post."</li>
         </ol>
       </div>
       <div class="panel crew">
@@ -471,9 +471,9 @@ dialog.words{border:0;border-radius:18px;padding:18px;width:min(420px,calc(100% 
       <div class="panel rules">
         <h3>Rules of engagement</h3>
         <ul>
-          <li>Only kind comments. Never reply to or attack the bullies.</li>
+          <li>Only supportive comments. Never reply to or attack the bullies.</li>
           <li>Talk about the person's post, not the drama.</li>
-          <li>Don't mention Backup Crew or say someone sent you. Just leave a kind comment like anyone would.</li>
+          <li>Don't mention Backup Crew or say someone sent you. Just leave a supportive comment like anyone would.</li>
           <li>Report bullying comments to the platform too.</li>
           <li>If someone may be in danger, tell a trusted adult or call 911.</li>
           <li>If someone talks about hurting themselves, call or text 988, the Suicide &amp; Crisis Lifeline.</li>
@@ -516,7 +516,7 @@ dialog.words{border:0;border-radius:18px;padding:18px;width:min(420px,calc(100% 
         <legend>How bad is it?</legend>
         <div id="level-picker" class="level-picker"></div>
       </fieldset>
-      <div class="danger" id="level5-note" hidden><strong>This needs more than kind comments.</strong> Report it to the app right away and tell a trusted adult. If someone may be in danger, call 911. If they talk about hurting themselves, call or text 988.</div>
+      <div class="danger" id="level5-note" hidden><strong>This needs more than supportive comments.</strong> Report it to the app right away and tell a trusted adult. If someone may be in danger, call 911. If they talk about hurting themselves, call or text 988.</div>
       <label for="f-why">What's going on? <span class="hint">Optional. Describe the situation, not the bullies. No names, usernames or personal info.</span>
         <textarea id="f-why" maxlength="240" placeholder="People are making fun of her art. She's 15 and just started posting."></textarea>
       </label>
@@ -526,9 +526,9 @@ dialog.words{border:0;border-radius:18px;padding:18px;width:min(420px,calc(100% 
       <div class="rules">
         <h3>Rules of engagement</h3>
         <ul>
-          <li>Only kind comments. Never reply to or attack the bullies.</li>
+          <li>Only supportive comments. Never reply to or attack the bullies.</li>
           <li>Talk about the person's post, not the drama.</li>
-          <li>Don't mention Backup Crew or say someone sent you. Just leave a kind comment like anyone would.</li>
+          <li>Don't mention Backup Crew or say someone sent you. Just leave a supportive comment like anyone would.</li>
           <li>Report bullying comments to the platform too.</li>
           <li>If someone may be in danger, tell a trusted adult or call 911.</li>
           <li>If someone talks about hurting themselves, call or text 988, the Suicide &amp; Crisis Lifeline.</li>
@@ -572,10 +572,10 @@ dialog.words{border:0;border-radius:18px;padding:18px;width:min(420px,calc(100% 
       <button type="button" class="linkbtn back" id="new-back">&larr; Back to Home</button>
       <article class="panel prose whatsnew">
         <h2 id="new-title" tabindex="-1">What's new in 2.0</h2>
-        <p class="hint">Everything added after the Congressional App Challenge, where this app was called Kindness Crew.</p>
+        <p class="hint">Everything added after the Congressional App Challenge.</p>
         <h3>A new name</h3>
         <ul>
-          <li>Kindness Crew is now Backup Crew, named after what the crew does: call in backup.</li>
+          <li>A new name, Backup Crew, named after what the crew does: call in backup.</li>
         </ul>
         <h3>Safer and shared</h3>
         <ul>
@@ -736,15 +736,15 @@ dialog.words{border:0;border-radius:18px;padding:18px;width:min(420px,calc(100% 
   function isBlocked(n){ return !!(n.createdBy && n.createdBy !== me && blocked[n.createdBy]); }
   // Crew member of the week, and backup tips from each crew member (key = level)
   const WEEKLY = {
-    1: {fact:"Rocky has never left a friend behind. Not once.", tip:"A short kind comment is enough. You don't need the perfect words."},
+    1: {fact:"Rocky has never left a friend behind. Not once.", tip:"A short supportive comment is enough. You don't need the perfect words."},
     2: {fact:"Captain Sunny keeps the mission board on his tablet and checks it every morning.", tip:"Start your day by backing up one person."},
     3: {fact:"Skye can spot a mean comment section from across the internet.", tip:"If a post is being reposted to make fun of someone, call it in fast."},
-    4: {fact:"Valor's eyes light up every time someone stands up for a friend.", tip:"Standing up doesn't mean fighting. Being kind is the brave move."},
+    4: {fact:"Valor's eyes light up every time someone stands up for a friend.", tip:"Standing up doesn't mean fighting. Having someone's back is the brave move."},
     5: {fact:"Tank's heart shield has never been broken.", tip:"When it's serious, the bravest thing you can do is tell a trusted adult."}
   };
   const TIPS = {
     1: ["Keep it short and real. \"This is great, keep posting!\" works.", "Talk about the post, not the mean comments."],
-    2: ["Don't argue with bullies. Replying gives them attention.", "Like the other kind comments so they rise to the top."],
+    2: ["Don't argue with bullies. Replying gives them attention.", "Like the other supportive comments so they rise to the top."],
     3: ["If a post is being shared to make fun of someone, report the reposts too.", "Never repost the mean stuff, even to call it out."],
     4: ["If you're the one being bullied, it's not your fault. You can mute, block and report.", "Tell someone you trust. You don't have to handle it alone."],
     5: ["If someone is threatened or their private info is shared, screenshot it, report it, and tell a trusted adult.", "If someone may be in danger, call 911. If they talk about hurting themselves, call or text 988."]
@@ -1026,17 +1026,17 @@ dialog.words{border:0;border-radius:18px;padding:18px;width:min(420px,calc(100% 
   }
 
   const schedVals = {};   // times typed into "go live" boxes, kept while the list refreshes
-  function reviewRow(n, kind){
+  function reviewRow(n, rowType){
     const r = el("div","review-row"); r.dataset.id = n.id;
     const why = el("p","why", n.why || "No description.");
     const act = el("div","actions");
-        if (kind === "scheduled"){
+        if (rowType === "scheduled"){
       act.append(el("span","sched-when","Goes live " + new Date(n.sched).toLocaleString([], {weekday:"short", month:"short", day:"numeric", hour:"numeric", minute:"2-digit"})));
       const now1 = el("button","primary small","Go live now"); now1.type="button";
       now1.onclick = async () => { now1.disabled=true; try { await db.doc("approvals/"+n.id).set({at:Date.now(), by:me}); } catch { now1.disabled=false; now1.textContent="Couldn't update"; } };
       const un = el("button","ghost"); un.type="button"; twoTap(un, "Unschedule", "Tap again to unschedule", async () => { try { await db.doc("approvals/"+n.id).delete(); } catch {} });
       act.append(now1, un);
-    } else if (kind === "pending"){
+    } else if (rowType === "pending"){
       const ok = el("button","primary small", schedVals[n.id] ? "Schedule" : "Approve"); ok.type="button";
       const when = el("input","sched-in"); when.type = "datetime-local"; when.setAttribute("aria-label","Go live at (leave empty for now)");
       when.title = "Go live at (leave empty for now)";
@@ -1541,7 +1541,7 @@ dialog.words{border:0;border-radius:18px;padding:18px;width:min(420px,calc(100% 
     if (!db || !me) return fail("Sign in to nominate posts.");
     if (amBanned) return fail("Your account can't call in backup right now.");
     const key = normalize(url);
-    if (noms.some(n => normalize(n.url) === key)) return fail("The crew is already on that one. Go leave it a kind comment.");
+    if (noms.some(n => normalize(n.url) === key)) return fail("The crew is already on that one. Go leave it a supportive comment.");
     const lastHour = noms.filter(n => n.createdBy === me && Date.now() - n.createdAt < 3600 * 1000).length;
     if (lastHour >= 5) return fail("You've called in backup 5 times in the last hour. Try again a little later.");
     $("f-submit").disabled = true;
