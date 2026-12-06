@@ -1456,16 +1456,20 @@ dialog.words{border:0;border-radius:18px;padding:18px;width:min(420px,calc(100% 
     if (snd) snd.addEventListener("click", function(e){ e.stopPropagation(); vid.muted = !vid.muted; snd.innerHTML = vid.muted ? "&#128266; Sound on" : "&#128263; Sound off"; if (vid.paused) vid.play(); });
     box.addEventListener("click", finish);
     var rp = $("intro-rep");
-    if (rp) rp.addEventListener("click", function(e){ e.stopPropagation(); var m = vid.muted; start(); if (snd && !m){ vid.muted = false; snd.innerHTML = "&#128263; Sound off"; } });
+    if (rp) rp.addEventListener("click", function(e){ e.stopPropagation(); var m = vid.muted; start(); if (snd && m){ vid.muted = true; snd.innerHTML = "&#128266; Sound on"; } });
     function start(){
       t.forEach(clearTimeout); t = []; done = false; usedVideo = false; usedCss = false;
       box.classList.remove("out", "v", "ready"); box.hidden = false; if (cap){ cap.classList.remove("in"); capNow = -1; }
       $("intro-row").replaceChildren(); $("intro-ban").classList.remove("in"); $("intro-ttl").classList.remove("in"); vid.classList.remove("in");
       var ban = document.querySelector("figure.banner img");
       if (ban) $("intro-ban").style.backgroundImage = "url(" + ban.src + ")";
-      if (snd){ vid.muted = true; snd.innerHTML = "&#128266; Sound on"; }
+      if (snd){ vid.muted = false; snd.innerHTML = "&#128263; Sound off"; }   // the app may start with sound
       try { vid.currentTime = 0; } catch {}
-      try { var pr = vid.play(); if (pr && pr.catch) pr.catch(cssIntro); } catch (e) { cssIntro(); }
+      try { var pr = vid.play(); if (pr && pr.catch) pr.catch(function(){
+        // sound was blocked: start muted instead
+        vid.muted = true; if (snd) snd.innerHTML = "&#128266; Sound on";
+        var p2 = vid.play(); if (p2 && p2.catch) p2.catch(cssIntro);
+      }); } catch (e) { cssIntro(); }
       t.push(setTimeout(function(){ if (!usedVideo) cssIntro(); }, 2500));
     }
     if ($("go-intro")) $("go-intro").onclick = start;
