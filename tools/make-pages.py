@@ -11,13 +11,15 @@ def common(s):
     s = re.sub(r'<nav class="homebar".*?</nav>\s*', '', s, flags=re.S)
     s = re.sub(r'<style>\.sitetabs\{.*?</style>\s*', '', s, flags=re.S)
     s = re.sub(r'<nav class="sitetabs".*?</nav>\s*', '', s, flags=re.S)
+    # the app has its own Night ops switch; the page still follows it
+    s = re.sub(r'<div class="nightrow">.*?</div>\s*<script>.*?</script>\s*', '', s, count=1, flags=re.S)
     s = re.sub(r'(main\{max-width:\d+px;margin:0 auto;padding:)32px 20px 64px\}', r'\g<1>4px 4px 24px}', s)
     # links between the bundled pages stay inside the app
     for page in ("privacy.html", "child-safety.html", "how-to.html"):
         s = s.replace('href="https://backupcrew.org/%s"' % page, 'href="%s"' % page)
     s = s.replace('<a href="https://backupcrew.org">backupcrew.org</a>', 'backupcrew.org')
     s = s.replace('<a href="https://elevenlabs.io" rel="noopener">ElevenLabs</a>', 'ElevenLabs')
-    assert 'href="https://backupcrew.org' not in s and 'href="/"' not in s and 'homebar' not in s and 'sitetabs' not in s, "website link or bar left"
+    assert 'href="https://backupcrew.org' not in s and 'href="/"' not in s and 'homebar' not in s and 'sitetabs' not in s and 'nightbtn"' not in s, "website link or bar left"
     return s
 
 # How to use (without "Get the app")
