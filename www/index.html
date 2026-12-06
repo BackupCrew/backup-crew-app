@@ -255,8 +255,19 @@ label.lvl:has(input:checked){border-color:var(--accent);box-shadow:inset 0 0 0 1
 .crew-pic::after{content:"\1F50A";position:absolute;right:-4px;bottom:-4px;width:22px;height:22px;border-radius:50%;background:var(--surface);border:1px solid var(--line);font-size:11px;line-height:20px;text-align:center}
 .crew-pic.talk img{animation:crewTalk .5s ease-in-out infinite alternate}
 @keyframes crewTalk{from{transform:scale(1)}to{transform:scale(1.08) rotate(-3deg)}}
-.crew-say{grid-column:1/-1;position:relative;background:#2F7BFF;color:#fff;font-weight:700;font-size:.9rem;line-height:1.35;padding:10px 12px;border-radius:12px;margin-top:2px}
-.crew-say::before{content:"";position:absolute;left:20px;top:-7px;border:7px solid transparent;border-top:0;border-bottom-color:#2F7BFF}
+dialog.crew-pop{border:0;border-radius:22px;padding:18px 18px 16px;width:min(380px,calc(100% - 32px));background:var(--surface);color:var(--ink);box-shadow:0 20px 60px rgba(10,16,40,.45);text-align:center}
+dialog.crew-pop[open]{animation:popIn .35s cubic-bezier(.2,1.4,.4,1)}
+@keyframes popIn{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+dialog.crew-pop::backdrop{background:rgba(10,16,40,.6)}
+.crew-pop .x{position:absolute;right:10px;top:8px;border:0;background:none;font-size:28px;line-height:1;color:var(--muted);cursor:pointer;padding:4px 8px}
+.crew-pop .stage{width:220px;height:220px;margin:8px auto 10px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 5px #FFD43B,0 10px 30px rgba(0,0,0,.3)}
+.crew-pop .stage img,.crew-pop .stage video{width:100%;height:100%;object-fit:cover;display:block}
+.crew-pop .stage video{display:none}
+.crew-pop .stage.has-vid video{display:block}.crew-pop .stage.has-vid img{display:none}
+.crew-pop .stage.talk:not(.has-vid) img{animation:crewTalk .5s ease-in-out infinite alternate}
+.crew-pop .nm{display:block;font-family:var(--display);font-size:1.3rem}
+.crew-pop .ln{margin:8px 0 14px;background:#2F7BFF;color:#fff;font-weight:700;line-height:1.4;padding:12px 14px;border-radius:14px}
+.crew-pop .again{border:0;background:var(--accent-soft,#EEF2FF);color:var(--ink);font:inherit;font-weight:700;padding:9px 16px;border-radius:999px;cursor:pointer}
 
 /* v5: ranks, stats, celebration */
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -1170,16 +1181,39 @@ dialog.words{border:0;border-radius:18px;padding:18px;width:min(420px,calc(100% 
     5: "Tank on duty. When it's dangerous, tell a trusted adult and report it. I've got your six."
   };
   const CREW_KEY = {1:"rocky", 2:"sunny", 3:"skye", 4:"valor", 5:"tank"};
-  let crewAudio = null, crewPic = null;
-  function crewSpeak(lv, pic, say){
-    document.querySelectorAll(".crew-say").forEach(b => { if (b !== say) b.hidden = true; });
+  // Crew pop-up: plays crew/anim/<name>.mp4 if it exists (otherwise the picture bounces), with the voice clip
+  let crewAudio = null, crewDlg = null;
+  function crewStop(){
     if (crewAudio){ try { crewAudio.pause(); } catch {} crewAudio = null; }
-    if (crewPic) crewPic.classList.remove("talk");
-    say.hidden = false;
-    const a = new Audio("crew/voice/" + CREW_KEY[lv] + ".mp3?v=2"); crewAudio = a; crewPic = pic;
-    a.onplaying = () => { if (crewAudio === a) pic.classList.add("talk"); };
-    a.onended = a.onerror = () => pic.classList.remove("talk");
-    try { const pr = a.play(); if (pr && pr.catch) pr.catch(() => pic.classList.remove("talk")); } catch {}
+    if (crewDlg){ const v = crewDlg.querySelector("video"); try { v.pause(); } catch {} v.removeAttribute("src"); v.load(); }
+  }
+  function crewSpeak(lv){
+    const c = CREW[lv], key = CREW_KEY[lv];
+    if (!crewDlg){
+      crewDlg = document.createElement("dialog"); crewDlg.className = "crew-pop";
+      crewDlg.innerHTML = '<button type="button" class="x" aria-label="Close">&times;</button><div class="stage"><video playsinline muted preload="auto"></video><img alt=""></div><b class="nm"></b><p class="ln"></p><button type="button" class="again">&#8635; Play again</button>';
+      document.body.append(crewDlg);
+      crewDlg.querySelector(".x").onclick = () => crewDlg.close();
+      crewDlg.addEventListener("close", crewStop);
+      crewDlg.addEventListener("click", e => { if (e.target === crewDlg) crewDlg.close(); });
+    }
+    crewStop();
+    const v = crewDlg.querySelector("video"), im = crewDlg.querySelector("img"), st = crewDlg.querySelector(".stage");
+    im.src = c.img; im.alt = c.name + ", " + c.who;
+    crewDlg.querySelector(".nm").textContent = c.name;
+    crewDlg.querySelector(".ln").textContent = "\u201C" + CREW_SAYS[lv] + "\u201D";
+    crewDlg.querySelector(".again").onclick = () => crewSpeak(lv);
+    st.classList.remove("has-vid", "talk");
+    v.loop = true; v.muted = true;
+    v.onloadeddata = () => { st.classList.add("has-vid"); try { v.play(); } catch {} };
+    v.onerror = () => st.classList.remove("has-vid");
+    v.src = "crew/anim/" + key + ".mp4?v=1";
+    const a = new Audio("crew/voice/" + key + ".mp3?v=2"); crewAudio = a;
+    a.onplaying = () => { if (crewAudio === a) st.classList.add("talk"); };
+    a.onended = () => { st.classList.remove("talk"); v.loop = false; };
+    a.onerror = () => st.classList.remove("talk");
+    if (!crewDlg.open) crewDlg.showModal();
+    try { const pr = a.play(); if (pr && pr.catch) pr.catch(() => st.classList.remove("talk")); } catch {}
   }
   function buildCrew(){
     const pk = $("level-picker"), cl = $("crew-list");
@@ -1195,9 +1229,8 @@ dialog.words{border:0;border-radius:18px;padding:18px;width:min(420px,calc(100% 
       const im2 = document.createElement("img"); im2.src = c.img; im2.alt = c.name + ", " + c.who;
       const d = el("div"); d.append(el("b", null, c.name + ", " + c.who), el("small", null, "Level " + lv + ": " + c.title + ". " + c.desc));
       const pic = el("button","crew-pic"); pic.type = "button"; pic.setAttribute("aria-label", "Hear from " + c.name); pic.append(im2);
-      const say = el("div","crew-say", "\u201C" + CREW_SAYS[lv] + "\u201D"); say.hidden = true;
-      pic.onclick = () => crewSpeak(lv, pic, say);
-      row.append(pic, d, say); cl.append(row);
+      pic.onclick = () => crewSpeak(lv);
+      row.append(pic, d); cl.append(row);
       const opt = document.createElement("option"); opt.value = String(lv); opt.textContent = "Level " + lv + " · " + c.name; $("l-filter").append(opt);
     }
   }
