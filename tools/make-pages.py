@@ -11,6 +11,8 @@ def common(s):
     s = re.sub(r'<nav class="homebar".*?</nav>\s*', '', s, flags=re.S)
     s = re.sub(r'<style>\.sitetabs\{.*?</style>\s*', '', s, flags=re.S)
     s = re.sub(r'<nav class="sitetabs".*?</nav>\s*', '', s, flags=re.S)
+    # the website's floating Top button (the app page scrolls inside the app instead)
+    s = re.sub(r'<style>\.totop\{.*?</style>\s*<button type="button" class="totop".*?</button>\s*<script>.*?</script>\s*', '', s, flags=re.S)
     # the app has its own Night ops switch; the page still follows it
     s = re.sub(r'<div class="nightrow">.*?</div>\s*<script>.*?</script>\s*', '', s, count=1, flags=re.S)
     s = re.sub(r'<script>\(function\(\)\{var b=document\.getElementById\("nightbtn"\).*?</script>\s*', '', s, count=1, flags=re.S)
@@ -20,7 +22,7 @@ def common(s):
         s = s.replace('href="https://backupcrew.org/%s"' % page, 'href="%s"' % page)
     s = s.replace('<a href="https://backupcrew.org">backupcrew.org</a>', 'backupcrew.org')
     s = s.replace('<a href="https://elevenlabs.io" rel="noopener">ElevenLabs</a>', 'ElevenLabs')
-    assert 'href="https://backupcrew.org' not in s and 'href="/"' not in s and 'class="homebar"' not in s and 'class="sitetabs"' not in s and 'id="nightbtn"' not in s and 'getElementById("nightbtn")' not in s, "website link or bar left"
+    assert 'href="https://backupcrew.org' not in s and 'href="/"' not in s and 'class="homebar"' not in s and 'class="sitetabs"' not in s and 'id="nightbtn"' not in s and 'getElementById("nightbtn")' not in s and 'id="totop"' not in s, "website link or bar left"
     return s
 
 # How to use (without "Get the app")
