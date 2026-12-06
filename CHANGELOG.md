@@ -21,6 +21,20 @@ Website only:
 App only:
 - Mission alerts (notifications)
 
+## Late November to early December 2026: Version 1.0 (App Store and Google Play)
+Both the app and backupcrew.org have all of these.
+- Block and Ban
+- Crew names (like Strong-Wolf-56) under Your rank and in the activity feed
+- Missions complete once 10 crew members show up
+- Personal info check: emails, phone numbers, @usernames and addresses are blocked from posts
+- Moderators can schedule when a mission goes live
+- "Need words?" pop-up with suggested comments on each mission
+- Mission cards explain that the link leaves Backup Crew, and to come back and tap "I commented on the post"
+- Night ops fixes: status bar color on Android and the gap under the tab bar
+
+App only:
+- Mission alerts: a notification when a new mission goes live, plus a pop-up inside the open app
+
 ## November 16, 2026
 - Renamed features to "Backup" (Backup tips, Backup Hero badges, weekly backup challenge)
 - New starting rank text: "Ready for first mission"
