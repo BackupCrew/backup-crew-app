@@ -922,7 +922,20 @@ dialog.words{border:0;border-radius:18px;padding:18px;width:min(420px,calc(100% 
     })();
   }
   let toastTimer = null;
+  function askReview(count){
+    if (![2, 5, 10].includes(count)) return;
+    const C = window.Capacitor;
+    const R = C && C.isNativePlatform && C.isNativePlatform() && C.Plugins && C.Plugins.InAppReview;
+    if (!R) return;
+    let asked = [];
+    try { asked = JSON.parse(localStorage.getItem("kc-review-asked") || "[]"); } catch {}
+    if (asked.includes(count)) return;
+    asked.push(count);
+    try { localStorage.setItem("kc-review-asked", JSON.stringify(asked)); } catch {}
+    setTimeout(() => { try { Promise.resolve(R.requestReview()).catch(() => {}); } catch {} }, 3800);
+  }
   function celebrate(level, before, after, weekHit, newSticker, milestone){
+    askReview(after);
     const c = CREW[level] || CREW[2];
     const up = rankIndex(after) > rankIndex(before);
     const next = RANKS[rankIndex(after)];
